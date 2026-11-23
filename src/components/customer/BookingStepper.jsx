@@ -20,9 +20,14 @@ import {
   Percent,
   Receipt,
   Tag,
-  Zap
+  Zap,
+  Navigation,
+  Locate,
+  Loader2,
+  MapPin
 } from 'lucide-react';
 import GarmentPassportCard from './GarmentPassportCard';
+import { detectLocationDetails } from '../../utils/geoUtils';
 
 export default function BookingStepper() {
   const { services, buildings, garmentTypes, addOrder, currentUser, currentRole, switchRole } = useApp();
@@ -41,6 +46,34 @@ export default function BookingStepper() {
     pincode: '560066',
     landmark: 'Near Forum Mall'
   });
+
+  // GPS Location Access State
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState('');
+  const [locationSuccess, setLocationSuccess] = useState('');
+  const [gpsCoords, setGpsCoords] = useState(null);
+
+  const handleDetectLocation = async () => {
+    setLocating(true);
+    setLocationError('');
+    setLocationSuccess('');
+    try {
+      const loc = await detectLocationDetails();
+      setGpsCoords({ lat: loc.latitude, lon: loc.longitude });
+      setAddressType('independent');
+      setIndependentAddress({
+        street: loc.street || `${loc.displayName}`,
+        landmark: loc.landmark || 'Detected via GPS',
+        city: loc.city || 'Bangalore',
+        pincode: loc.pincode || '560103'
+      });
+      setLocationSuccess(`Location detected via GPS: ${loc.street ? loc.street + ', ' : ''}${loc.city} (±${Math.round(loc.accuracy)}m)`);
+    } catch (err) {
+      setLocationError(err.message || 'Location access was blocked or unavailable.');
+    } finally {
+      setLocating(false);
+    }
+  };
 
   const [selectedServiceId, setSelectedServiceId] = useState('wash-iron');
   const [deliverySpeed, setDeliverySpeed] = useState('standard'); // 'standard' or 'express'
@@ -228,6 +261,56 @@ export default function BookingStepper() {
               <p className="text-sm text-slate-500 mt-1">
                 Select whether you reside in a Freshfold Partner Apartment or an independent home.
               </p>
+            </div>
+
+            {/* GPS Location Access Banner */}
+            <div className="bg-gradient-to-r from-[#DDF5E9]/60 via-slate-50 to-white p-4 rounded-2xl border border-[#42B895]/30 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#172B3A] text-[#42B895] flex items-center justify-center shadow-xs">
+                    <Navigation className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-[#172B3A] block">Auto-Detect GPS Location</span>
+                    <span className="text-[11px] text-slate-500">Allow location access to fetch your live address instantly</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDetectLocation}
+                  disabled={locating}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#172B3A] hover:bg-[#223c50] shadow-sm hover:shadow transition-all disabled:opacity-50 group cursor-pointer"
+                >
+                  {locating ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-[#42B895]" />
+                      <span>Requesting GPS Access...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Locate className="w-4 h-4 text-[#42B895] group-hover:scale-110 transition-transform" />
+                      <span>Use Current Location</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {locationSuccess && (
+                <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2.5 text-xs text-emerald-800 animate-in fade-in">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span className="font-medium">{locationSuccess}</span>
+                </div>
+              )}
+
+              {locationError && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2.5 text-xs text-amber-800 animate-in fade-in">
+                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-semibold block">Browser Location Permission Notice:</span>
+                    <span>{locationError}</span>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Address Type Toggle (Feature 1: Apartment-Aware Booking) */}

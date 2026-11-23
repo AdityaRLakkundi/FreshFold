@@ -20,8 +20,12 @@ import {
   EyeOff,
   AlertCircle,
   ShieldCheck,
-  Check
+  Check,
+  Locate,
+  Navigation,
+  Loader2
 } from 'lucide-react';
+import { detectLocationDetails } from '../../utils/geoUtils';
 
 export default function RegisterPage() {
   const { buildings, registerCustomer, registerServiceProvider } = useApp();
@@ -68,6 +72,52 @@ export default function RegisterPage() {
     vehicleNo: 'KA-01-MJ-9921 (Electric Van)',
     servicesProvided: ['Wash & Fold', 'Wash & Steam Iron', 'Steam Pressing Only', 'Eco Dry Cleaning']
   });
+
+  // GPS Location Detection
+  const [isLocating, setIsLocating] = useState(false);
+  const [locatingField, setLocatingField] = useState(null);
+
+  const handleDetectCustomerLocation = async () => {
+    setIsLocating(true);
+    setLocatingField('customer');
+    setErrorMessage('');
+    setSuccessMessage('');
+    try {
+      const loc = await detectLocationDetails();
+      setCustomerForm((prev) => ({
+        ...prev,
+        addressType: 'independent',
+        street: loc.fullAddress || loc.street,
+        city: loc.city || prev.city
+      }));
+      setSuccessMessage(`GPS Location detected: ${loc.street ? loc.street + ', ' : ''}${loc.city} (±${Math.round(loc.accuracy)}m)`);
+    } catch (err) {
+      setErrorMessage(err.message || 'Location access was denied or unavailable. Please enable browser location permissions.');
+    } finally {
+      setIsLocating(false);
+      setLocatingField(null);
+    }
+  };
+
+  const handleDetectProviderLocation = async () => {
+    setIsLocating(true);
+    setLocatingField('provider');
+    setErrorMessage('');
+    setSuccessMessage('');
+    try {
+      const loc = await detectLocationDetails();
+      setProviderForm((prev) => ({
+        ...prev,
+        serviceLocation: `${loc.city} - ${loc.landmark || loc.street || 'Service Cluster'}`
+      }));
+      setSuccessMessage(`GPS Location detected: ${loc.city}`);
+    } catch (err) {
+      setErrorMessage(err.message || 'Location access was denied or unavailable. Please enable browser location permissions.');
+    } finally {
+      setIsLocating(false);
+      setLocatingField(null);
+    }
+  };
 
   const availableServices = [
     'Wash & Fold',
@@ -572,10 +622,25 @@ export default function RegisterPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                    <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
-                      Street Address & Landmark *
-                    </label>
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-[11px] font-bold text-slate-600 uppercase">
+                        Street Address & Landmark *
+                      </label>
+                      <button
+                        type="button"
+                        onClick={handleDetectCustomerLocation}
+                        disabled={isLocating}
+                        className="flex items-center gap-1 text-[11px] font-bold text-[#172B3A] hover:text-[#42B895] transition cursor-pointer"
+                      >
+                        {isLocating && locatingField === 'customer' ? (
+                          <Loader2 className="w-3 h-3 animate-spin text-[#42B895]" />
+                        ) : (
+                          <Locate className="w-3 h-3 text-[#42B895]" />
+                        )}
+                        <span>Use Current Location</span>
+                      </button>
+                    </div>
                     <textarea
                       rows="2"
                       required
@@ -725,9 +790,24 @@ export default function RegisterPage() {
               {/* Service Location / Coverage Area */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Primary Service Location / Hub *
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                      Primary Service Location / Hub *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleDetectProviderLocation}
+                      disabled={isLocating}
+                      className="flex items-center gap-1 text-[11px] font-bold text-[#172B3A] hover:text-[#42B895] transition cursor-pointer"
+                    >
+                      {isLocating && locatingField === 'provider' ? (
+                        <Loader2 className="w-3 h-3 animate-spin text-[#42B895]" />
+                      ) : (
+                        <Locate className="w-3 h-3 text-[#42B895]" />
+                      )}
+                      <span>Detect Hub GPS</span>
+                    </button>
+                  </div>
                   <input
                     type="text"
                     required
