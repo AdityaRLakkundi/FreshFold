@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Users, 
   UserCheck, 
@@ -18,6 +18,12 @@ export default function RoleSwitcherBar() {
   const { currentRole, currentUser, switchRole, resetData } = useApp();
   const [collapsed, setCollapsed] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Hide the sandbox bar on authentication pages (Login & Register)
+  if (location.pathname === '/login' || location.pathname === '/register') {
+    return null;
+  }
 
   const handleRoleSelect = (roleKey, targetPath) => {
     switchRole(roleKey);

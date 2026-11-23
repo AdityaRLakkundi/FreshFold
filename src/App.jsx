@@ -74,9 +74,11 @@ export default function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/faq" element={<FAQPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
           </Route>
+
+          {/* Dedicated Clean Auth Pages (Standalone without duplicate Navbar/Footer/Sandbox) */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
           {/* Customer Portal */}
           <Route path="/customer" element={<DashboardLayout role="customer" />}>
