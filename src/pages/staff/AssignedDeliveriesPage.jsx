@@ -219,3 +219,4 @@ export default function AssignedDeliveriesPage() {
     </div>
   );
 }
+

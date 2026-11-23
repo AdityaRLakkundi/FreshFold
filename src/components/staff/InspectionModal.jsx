@@ -102,3 +102,4 @@ export default function InspectionModal({ isOpen, onClose, order }) {
     </Modal>
   );
 }
+

@@ -532,3 +532,4 @@ export const SUBSCRIPTION_PLANS = [
     badge: 'Apartment Resident Special'
   }
 ];
+

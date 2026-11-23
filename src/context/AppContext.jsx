@@ -12,40 +12,57 @@ import {
 
 const AppContext = createContext();
 
-export const DEMO_USERS = {
-  customer: {
+export const INITIAL_CUSTOMERS = [
+  {
     id: 'user-priya',
     name: 'Priya Sharma',
     email: 'priya.sharma@example.com',
     phone: '+91 98451 98765',
+    password: 'password123',
     role: 'customer',
     addressType: 'apartment',
     buildingId: 'bldg-1',
     buildingName: 'Green Glen Palms',
     tower: 'Tower B',
     flatNumber: '402',
+    address: 'Flat 402, Tower B, Green Glen Palms, Bellandur, Bangalore',
     avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
     memberSince: 'March 2025',
     plan: 'Apartment Group Pass (Active)',
     ecoSavings: { waterSaved: 380, carbonSaved: 14.5, ordersCount: 8 }
-  },
-  staff: {
+  }
+];
+
+export const INITIAL_PROVIDERS = [
+  {
     id: 'staff-1',
+    businessName: 'Freshfold Express Logistics Hub',
+    ownerName: 'Ramesh Kumar',
     name: 'Ramesh Kumar',
     email: 'ramesh.logistics@freshfold.com',
     phone: '+91 98200 44556',
+    password: 'provider123',
     role: 'staff',
     title: 'Senior Route Executive & Logistics Lead',
+    serviceLocation: 'Bellandur & Outer Ring Road Cluster',
     assignedZone: 'Bellandur & Outer Ring Road Cluster',
     vehicleNo: 'KA-01-MJ-9921 (Electric Van)',
+    servicesProvided: ['Wash & Fold', 'Wash & Steam Iron', 'Steam Pressing Only', 'Eco Dry Cleaning', 'Express 6-Hour Service'],
     rating: 4.9,
+    status: 'On Duty',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80'
-  },
+  }
+];
+
+export const DEMO_USERS = {
+  customer: INITIAL_CUSTOMERS[0],
+  staff: INITIAL_PROVIDERS[0],
   management: {
     id: 'mgr-sunil',
     name: 'Sunil Mehta',
     email: 'rwa.president@greenglen.org',
     phone: '+91 98450 12345',
+    password: 'manager123',
     role: 'management',
     buildingId: 'bldg-1',
     buildingName: 'Green Glen Palms',
@@ -57,6 +74,7 @@ export const DEMO_USERS = {
     name: 'Operations Director',
     email: 'superadmin@freshfold.com',
     phone: '+91 98000 00000',
+    password: 'admin123',
     role: 'admin',
     title: 'Head of Operations & City Logistics',
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'
@@ -72,6 +90,16 @@ export const AppProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(() => {
     const savedRole = localStorage.getItem('freshfold_role') || 'guest';
     return DEMO_USERS[savedRole] || null;
+  });
+
+  const [customers, setCustomers] = useState(() => {
+    const saved = localStorage.getItem('freshfold_customers');
+    return saved ? JSON.parse(saved) : INITIAL_CUSTOMERS;
+  });
+
+  const [providers, setProviders] = useState(() => {
+    const saved = localStorage.getItem('freshfold_providers');
+    return saved ? JSON.parse(saved) : INITIAL_PROVIDERS;
   });
 
   const [orders, setOrders] = useState(() => {
@@ -112,8 +140,20 @@ export const AppProvider = ({ children }) => {
   }, [orders]);
 
   useEffect(() => {
+    localStorage.setItem('freshfold_customers', JSON.stringify(customers));
+  }, [customers]);
+
+  useEffect(() => {
+    localStorage.setItem('freshfold_providers', JSON.stringify(providers));
+  }, [providers]);
+
+  useEffect(() => {
     localStorage.setItem('freshfold_services', JSON.stringify(services));
   }, [services]);
+
+  useEffect(() => {
+    localStorage.setItem('freshfold_staff', JSON.stringify(staffList));
+  }, [staffList]);
 
   useEffect(() => {
     localStorage.setItem('freshfold_complaints', JSON.stringify(complaints));
@@ -137,10 +177,198 @@ export const AppProvider = ({ children }) => {
       setCurrentUser(null);
       showToast('Switched to Public Website view', 'info');
     } else {
-      const user = DEMO_USERS[newRole];
+      const user = DEMO_USERS[newRole] || (newRole === 'customer' ? customers[0] : providers[0]);
       setCurrentUser(user);
-      showToast(`Switched view to ${user.name} (${newRole.toUpperCase()})`, 'success');
+      showToast(`Switched view to ${user.name || user.businessName} (${newRole.toUpperCase()})`, 'success');
     }
+  };
+
+  // Dedicated Login Function with Role Separation
+  const loginAuth = async ({ role, identifier, password, rememberMe }) => {
+    const cleanId = (identifier || '').trim().toLowerCase();
+    const cleanPhone = (identifier || '').trim().replace(/[\s+-]/g, '');
+
+    if (role === 'customer') {
+      // Cross-role separation guard: Check if this identifier is a service provider account
+      const isProvider = providers.find(
+        (p) => p.email.toLowerCase() === cleanId || p.phone.replace(/[\s+-]/g, '') === cleanPhone
+      );
+      if (isProvider) {
+        return {
+          success: false,
+          error: 'This account is registered as a Service Provider. Please switch to the "Service Provider Login" tab to access your dashboard.'
+        };
+      }
+
+      const matched = customers.find(
+        (c) =>
+          (c.email.toLowerCase() === cleanId || c.phone.replace(/[\s+-]/g, '') === cleanPhone) &&
+          c.password === password
+      );
+
+      if (!matched) {
+        return {
+          success: false,
+          error: 'Invalid customer email or password. (Demo: priya.sharma@example.com / password123)'
+        };
+      }
+
+      setCurrentUser(matched);
+      setCurrentRole('customer');
+      localStorage.setItem('freshfold_role', 'customer');
+
+      if (rememberMe) {
+        localStorage.setItem('freshfold_remember_customer', JSON.stringify({ identifier: matched.email }));
+      } else {
+        localStorage.removeItem('freshfold_remember_customer');
+      }
+
+      showToast(`Welcome back, ${matched.name}!`, 'success');
+      return { success: true, redirect: '/customer', user: matched };
+    } else {
+      // Service Provider Login
+      // Cross-role separation guard: Customer cannot enter service provider portal
+      const isCustomer = customers.find(
+        (c) => c.email.toLowerCase() === cleanId || c.phone.replace(/[\s+-]/g, '') === cleanPhone
+      );
+      if (isCustomer) {
+        return {
+          success: false,
+          error: 'Access Denied: This is a Customer account. Customers are strictly restricted from the Service Provider Portal. Please switch to "Customer Login".'
+        };
+      }
+
+      const matched = providers.find(
+        (p) =>
+          (p.email.toLowerCase() === cleanId || p.phone.replace(/[\s+-]/g, '') === cleanPhone) &&
+          p.password === password
+      );
+
+      if (!matched) {
+        return {
+          success: false,
+          error: 'Invalid service provider credentials. (Demo: ramesh.logistics@freshfold.com / provider123)'
+        };
+      }
+
+      setCurrentUser(matched);
+      setCurrentRole('staff');
+      localStorage.setItem('freshfold_role', 'staff');
+
+      if (rememberMe) {
+        localStorage.setItem('freshfold_remember_provider', JSON.stringify({ identifier: matched.email }));
+      } else {
+        localStorage.removeItem('freshfold_remember_provider');
+      }
+
+      showToast(`Welcome, ${matched.businessName || matched.name}! Provider Console opened.`, 'success');
+      return { success: true, redirect: '/staff', user: matched };
+    }
+  };
+
+  // Customer Registration
+  const registerCustomer = async (data) => {
+    const cleanEmail = (data.email || '').trim().toLowerCase();
+    const cleanPhone = (data.phone || '').trim().replace(/[\s+-]/g, '');
+
+    // Check conflict
+    const exists = customers.some(
+      (c) => c.email.toLowerCase() === cleanEmail || c.phone.replace(/[\s+-]/g, '') === cleanPhone
+    );
+    if (exists) {
+      return { success: false, error: 'A customer account with this email or mobile number already exists.' };
+    }
+
+    const isProvider = providers.some((p) => p.email.toLowerCase() === cleanEmail);
+    if (isProvider) {
+      return { success: false, error: 'This email is already registered as a Service Provider account.' };
+    }
+
+    const newCustomer = {
+      id: `cust-${Date.now()}`,
+      name: data.name,
+      email: cleanEmail,
+      phone: data.phone,
+      password: data.password,
+      role: 'customer',
+      addressType: data.addressType || 'apartment',
+      buildingId: data.buildingId || 'bldg-1',
+      buildingName: data.buildingName || 'Green Glen Palms',
+      tower: data.tower || 'Tower B',
+      flatNumber: data.flatNumber || '',
+      address: data.address || `${data.tower ? data.tower + ', ' : ''}${data.flatNumber ? 'Flat ' + data.flatNumber + ', ' : ''}${data.buildingName || data.street || 'Bangalore'}`,
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+      memberSince: 'Today',
+      plan: 'Freshfold Resident Account',
+      ecoSavings: { waterSaved: 0, carbonSaved: 0, ordersCount: 0 }
+    };
+
+    const updated = [newCustomer, ...customers];
+    setCustomers(updated);
+    localStorage.setItem('freshfold_customers', JSON.stringify(updated));
+
+    // Sign in the newly registered customer
+    setCurrentUser(newCustomer);
+    setCurrentRole('customer');
+    localStorage.setItem('freshfold_role', 'customer');
+
+    showToast(`Account created for ${newCustomer.name}! Welcome to Freshfold.`, 'success');
+    return { success: true, redirect: '/customer', user: newCustomer };
+  };
+
+  // Service Provider Registration
+  const registerServiceProvider = async (data) => {
+    const cleanEmail = (data.email || '').trim().toLowerCase();
+    const cleanPhone = (data.phone || '').trim().replace(/[\s+-]/g, '');
+
+    const exists = providers.some(
+      (p) => p.email.toLowerCase() === cleanEmail || p.phone.replace(/[\s+-]/g, '') === cleanPhone
+    );
+    if (exists) {
+      return { success: false, error: 'A Service Provider with this email or phone is already registered.' };
+    }
+
+    const isCustomer = customers.some((c) => c.email.toLowerCase() === cleanEmail);
+    if (isCustomer) {
+      return { success: false, error: 'This email is already registered as a Customer. Please use a distinct business email.' };
+    }
+
+    const newProvider = {
+      id: `prov-${Date.now()}`,
+      businessName: data.businessName,
+      ownerName: data.ownerName,
+      name: data.ownerName,
+      email: cleanEmail,
+      phone: data.phone,
+      password: data.password,
+      role: 'staff',
+      title: `Authorized Provider • ${data.businessName}`,
+      serviceLocation: data.serviceLocation || 'Central Zone',
+      assignedZone: data.serviceLocation || 'Central Zone',
+      vehicleNo: data.vehicleNo || 'EV Fleet Authorized',
+      servicesProvided: data.servicesProvided && data.servicesProvided.length > 0
+        ? data.servicesProvided
+        : ['Wash & Fold', 'Wash & Steam Iron'],
+      rating: 5.0,
+      status: 'On Duty',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80'
+    };
+
+    const updatedProviders = [newProvider, ...providers];
+    setProviders(updatedProviders);
+    localStorage.setItem('freshfold_providers', JSON.stringify(updatedProviders));
+
+    const updatedStaff = [newProvider, ...staffList];
+    setStaffList(updatedStaff);
+    localStorage.setItem('freshfold_staff', JSON.stringify(updatedStaff));
+
+    // Sign in the newly registered provider
+    setCurrentUser(newProvider);
+    setCurrentRole('staff');
+    localStorage.setItem('freshfold_role', 'staff');
+
+    showToast(`Provider account registered for ${newProvider.businessName}! Welcome to the Partner Network.`, 'success');
+    return { success: true, redirect: '/staff', user: newProvider };
   };
 
   // Add a new order
@@ -198,8 +426,10 @@ export const AppProvider = ({ children }) => {
         if (order.id !== orderId) return order;
 
         const newStep = statusStepMap[newStatus] || order.statusStep;
-        const now = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ', ' +
-                    new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+        const now =
+          new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) +
+          ', ' +
+          new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 
         const updatedTimeline = order.timeline.map((item, idx) => {
           if (idx + 1 < newStep) {
@@ -229,7 +459,7 @@ export const AppProvider = ({ children }) => {
     showToast(`Order #${orderId} updated to ${newStatus}`, 'success');
   };
 
-  // Update digital garment inspection verification (used by Staff Garment Inspection)
+  // Update digital garment inspection verification
   const updateGarmentInspection = (orderId, inspectionNotes, verifiedGarments) => {
     setOrders((prev) =>
       prev.map((order) => {
@@ -292,10 +522,16 @@ export const AppProvider = ({ children }) => {
   const resetData = () => {
     localStorage.removeItem('freshfold_orders');
     localStorage.removeItem('freshfold_services');
+    localStorage.removeItem('freshfold_customers');
+    localStorage.removeItem('freshfold_providers');
+    localStorage.removeItem('freshfold_staff');
     localStorage.removeItem('freshfold_complaints');
     localStorage.removeItem('freshfold_announcements');
     setOrders(INITIAL_ORDERS);
     setServices(INITIAL_SERVICES);
+    setCustomers(INITIAL_CUSTOMERS);
+    setProviders(INITIAL_PROVIDERS);
+    setStaffList(INITIAL_STAFF);
     setComplaints(INITIAL_COMPLAINTS);
     setAnnouncements(INITIAL_ANNOUNCEMENTS);
     showToast('Reset sample data to factory demo state', 'info');
@@ -307,6 +543,11 @@ export const AppProvider = ({ children }) => {
         currentRole,
         currentUser,
         switchRole,
+        loginAuth,
+        registerCustomer,
+        registerServiceProvider,
+        customers,
+        providers,
         orders,
         addOrder,
         updateOrderStatus,

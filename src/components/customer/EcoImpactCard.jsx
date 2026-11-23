@@ -83,3 +83,4 @@ export default function EcoImpactCard({ metrics, totalWeightKg = 5.0 }) {
     </div>
   );
 }
+

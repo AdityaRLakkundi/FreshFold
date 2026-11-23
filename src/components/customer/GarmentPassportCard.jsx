@@ -120,3 +120,4 @@ export default function GarmentPassportCard({ order }) {
     </div>
   );
 }
+

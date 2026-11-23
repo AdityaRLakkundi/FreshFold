@@ -74,3 +74,4 @@ export default function ComplaintsOverviewPage() {
     </div>
   );
 }
+
