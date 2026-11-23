@@ -82,14 +82,25 @@ export const DEMO_USERS = {
 };
 
 export const AppProvider = ({ children }) => {
-  // Load state from localStorage or initial mock data
-  const [currentRole, setCurrentRole] = useState(() => {
-    return localStorage.getItem('freshfold_role') || 'guest';
+  // Load user session: strictly default to unauthenticated 'guest' unless a user is logged in
+  const [currentUser, setCurrentUser] = useState(() => {
+    const savedUser = localStorage.getItem('freshfold_user');
+    if (savedUser) {
+      try {
+        return JSON.parse(savedUser);
+      } catch (e) {
+        return null;
+      }
+    }
+    return null;
   });
 
-  const [currentUser, setCurrentUser] = useState(() => {
-    const savedRole = localStorage.getItem('freshfold_role') || 'guest';
-    return DEMO_USERS[savedRole] || null;
+  const [currentRole, setCurrentRole] = useState(() => {
+    const savedUser = localStorage.getItem('freshfold_user');
+    if (savedUser) {
+      return localStorage.getItem('freshfold_role') || 'guest';
+    }
+    return 'guest';
   });
 
   const [customers, setCustomers] = useState(() => {
@@ -170,15 +181,25 @@ export const AppProvider = ({ children }) => {
     }, 4500);
   };
 
+  const logout = () => {
+    setCurrentRole('guest');
+    setCurrentUser(null);
+    localStorage.setItem('freshfold_role', 'guest');
+    localStorage.removeItem('freshfold_user');
+    showToast('Signed out successfully.', 'info');
+  };
+
   const switchRole = (newRole) => {
     setCurrentRole(newRole);
     localStorage.setItem('freshfold_role', newRole);
     if (newRole === 'guest') {
       setCurrentUser(null);
+      localStorage.removeItem('freshfold_user');
       showToast('Switched to Public Website view', 'info');
     } else {
       const user = DEMO_USERS[newRole] || (newRole === 'customer' ? customers[0] : providers[0]);
       setCurrentUser(user);
+      localStorage.setItem('freshfold_user', JSON.stringify(user));
       showToast(`Switched view to ${user.name || user.businessName} (${newRole.toUpperCase()})`, 'success');
     }
   };
@@ -216,6 +237,7 @@ export const AppProvider = ({ children }) => {
       setCurrentUser(matched);
       setCurrentRole('customer');
       localStorage.setItem('freshfold_role', 'customer');
+      localStorage.setItem('freshfold_user', JSON.stringify(matched));
 
       if (rememberMe) {
         localStorage.setItem('freshfold_remember_customer', JSON.stringify({ identifier: matched.email }));
@@ -254,6 +276,7 @@ export const AppProvider = ({ children }) => {
       setCurrentUser(matched);
       setCurrentRole('staff');
       localStorage.setItem('freshfold_role', 'staff');
+      localStorage.setItem('freshfold_user', JSON.stringify(matched));
 
       if (rememberMe) {
         localStorage.setItem('freshfold_remember_provider', JSON.stringify({ identifier: matched.email }));
@@ -311,6 +334,7 @@ export const AppProvider = ({ children }) => {
     setCurrentUser(newCustomer);
     setCurrentRole('customer');
     localStorage.setItem('freshfold_role', 'customer');
+    localStorage.setItem('freshfold_user', JSON.stringify(newCustomer));
 
     showToast(`Account created for ${newCustomer.name}! Welcome to Freshfold.`, 'success');
     return { success: true, redirect: '/customer', user: newCustomer };
@@ -366,6 +390,7 @@ export const AppProvider = ({ children }) => {
     setCurrentUser(newProvider);
     setCurrentRole('staff');
     localStorage.setItem('freshfold_role', 'staff');
+    localStorage.setItem('freshfold_user', JSON.stringify(newProvider));
 
     showToast(`Provider account registered for ${newProvider.businessName}! Welcome to the Partner Network.`, 'success');
     return { success: true, redirect: '/staff', user: newProvider };
@@ -543,6 +568,7 @@ export const AppProvider = ({ children }) => {
         currentRole,
         currentUser,
         switchRole,
+        logout,
         loginAuth,
         registerCustomer,
         registerServiceProvider,

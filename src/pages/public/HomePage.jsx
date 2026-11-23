@@ -25,13 +25,16 @@ import {
 } from 'lucide-react';
 
 export default function HomePage() {
-  const { services, switchRole } = useApp();
+  const { services, currentRole, currentUser } = useApp();
   const navigate = useNavigate();
   const [openFaq, setOpenFaq] = useState(0);
 
   const handleBookNow = (serviceId) => {
-    switchRole('customer');
-    navigate('/customer/book');
+    if (currentRole === 'customer' && currentUser) {
+      navigate('/customer/book');
+    } else {
+      navigate('/login?role=customer');
+    }
   };
 
   const faqs = [

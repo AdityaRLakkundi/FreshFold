@@ -18,8 +18,10 @@ import {
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { currentRole, currentUser, switchRole } = useApp();
+  const { currentRole, currentUser, logout } = useApp();
   const navigate = useNavigate();
+
+  const isUserAuthenticated = Boolean(currentUser && currentRole !== 'guest');
 
   const navLinks = [
     { label: 'Home', path: '/' },
@@ -32,11 +34,11 @@ export default function Navbar() {
   ];
 
   const handleBookNow = () => {
-    // If not logged in as customer, auto switch or take to customer book
-    if (currentRole !== 'customer') {
-      switchRole('customer');
+    if (currentRole === 'customer' && currentUser) {
+      navigate('/customer/book');
+    } else {
+      navigate('/login?role=customer');
     }
-    navigate('/customer/book');
   };
 
   const getDashboardPath = () => {
@@ -92,7 +94,7 @@ export default function Navbar() {
 
           {/* Right Action buttons */}
           <div className="hidden sm:flex items-center gap-3">
-            {currentRole !== 'guest' ? (
+            {isUserAuthenticated ? (
               <div className="flex items-center gap-2">
                 <Link
                   to={getDashboardPath()}
@@ -102,8 +104,8 @@ export default function Navbar() {
                   <span>My Portal ({currentRole})</span>
                 </Link>
                 <button
-                  onClick={() => switchRole('guest')}
-                  title="Sign out to Public Guest"
+                  onClick={logout}
+                  title="Sign out"
                   className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
                   aria-label="Log out"
                 >
@@ -163,7 +165,7 @@ export default function Navbar() {
           ))}
 
           <div className="pt-4 border-t border-slate-100 flex flex-col gap-2.5">
-            {currentRole !== 'guest' ? (
+            {isUserAuthenticated ? (
               <Link
                 to={getDashboardPath()}
                 onClick={() => setMobileMenuOpen(false)}

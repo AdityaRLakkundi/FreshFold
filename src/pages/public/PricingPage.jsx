@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 export default function PricingPage() {
-  const { services, subscriptionPlans, switchRole } = useApp();
+  const { services, subscriptionPlans, currentRole, currentUser } = useApp();
   const navigate = useNavigate();
 
   // Interactive Calculator State
@@ -39,8 +39,11 @@ export default function PricingPage() {
   const finalEstimate = Math.max(99, rawTotal - communityRebate + estimatedTax);
 
   const handleBookWithEstimate = () => {
-    switchRole('customer');
-    navigate('/customer/book');
+    if (currentRole === 'customer' && currentUser) {
+      navigate('/customer/book');
+    } else {
+      navigate('/login?role=customer');
+    }
   };
 
   return (
@@ -274,8 +277,11 @@ export default function PricingPage() {
               <div className="mt-8">
                 <button
                   onClick={() => {
-                    switchRole('customer');
-                    navigate('/customer/subscriptions');
+                    if (currentRole === 'customer' && currentUser) {
+                      navigate('/customer/subscriptions');
+                    } else {
+                      navigate('/login?role=customer');
+                    }
                   }}
                   className={`w-full py-3 rounded-xl font-bold text-xs transition shadow-xs flex items-center justify-center gap-2 ${
                     plan.highlight

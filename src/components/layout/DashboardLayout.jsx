@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { 
   Sparkles, 
@@ -33,9 +33,25 @@ import {
 
 export default function DashboardLayout({ role }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { currentRole, currentUser, switchRole } = useApp();
+  const { currentRole, currentUser, logout } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Authentication & Role-Protection Guard:
+  // If not logged in, redirect to login page
+  if (!currentUser || currentRole === 'guest') {
+    return <Navigate to={`/login?role=${role === 'staff' ? 'provider' : 'customer'}`} replace />;
+  }
+
+  // Cross-role protection: customers cannot enter provider or admin dashboards
+  if (currentRole === 'customer' && role !== 'customer') {
+    return <Navigate to="/customer" replace />;
+  }
+
+  // Providers cannot enter customer dashboard
+  if (currentRole === 'staff' && role !== 'staff') {
+    return <Navigate to="/staff" replace />;
+  }
 
   // Navigation configs per role
   const navConfigs = {
@@ -194,13 +210,13 @@ export default function DashboardLayout({ role }) {
           </Link>
           <button
             onClick={() => {
-              switchRole('guest');
+              logout();
               navigate('/');
             }}
             className="flex items-center gap-2 w-full px-3 py-2 text-xs font-semibold text-red-300 hover:text-red-200 hover:bg-red-950/40 rounded-lg transition"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out Persona</span>
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>
