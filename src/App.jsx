@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 
 // Common Components
-import RoleSwitcherBar from './components/common/RoleSwitcherBar';
 import NotificationToast from './components/common/NotificationToast';
 
 // Layouts
@@ -62,9 +61,6 @@ export default function App() {
   return (
     <AppProvider>
       <BrowserRouter>
-        {/* Top Floating Sandbox Role Switcher for seamless demo persona evaluation */}
-        <RoleSwitcherBar />
-
         <Routes>
           {/* Public Website Routes */}
           <Route element={<PublicLayout />}>
