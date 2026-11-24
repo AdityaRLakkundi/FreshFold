@@ -26,6 +26,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { detectLocationDetails } from '../../utils/geoUtils';
+import ThemeToggle from '../../components/common/ThemeToggle';
 
 export default function RegisterPage() {
   const { buildings, registerCustomer, registerServiceProvider } = useApp();
@@ -287,47 +288,60 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFCFB] flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FAFCFB] dark:bg-[#070D13] text-[#263238] dark:text-[#E2E8F0] flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors duration-300">
       
-      {/* Top Bar with Return to Home */}
-      <div className="max-w-4xl mx-auto w-full flex items-center justify-between pb-6">
+      {/* Suitable Laundry Background Image Layer */}
+      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1545173168-9f1947eebb7f?auto=format&fit=crop&w=2000&q=80"
+          alt="Freshfold laundry facility"
+          className="w-full h-full object-cover opacity-10 dark:opacity-5 filter blur-[1px]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FAFCFB]/90 via-[#FAFCFB]/95 to-[#FAFCFB] dark:from-[#070D13]/90 dark:via-[#070D13]/95 dark:to-[#070D13] transition-colors" />
+      </div>
+
+      {/* Top Bar with Return to Home & Theme Toggle */}
+      <div className="max-w-4xl mx-auto w-full flex items-center justify-between pb-6 relative z-10">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#172B3A] bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-2xs hover:shadow-xs transition group"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-[#172B3A] dark:hover:text-white bg-white dark:bg-slate-800 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs hover:shadow-xs transition group"
         >
           <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:-translate-x-1 transition-transform" />
           <span>Return to Home</span>
         </Link>
 
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#172B3A] flex items-center justify-center text-[#42B895] shadow-xs">
+          <div className="w-9 h-9 rounded-xl bg-[#172B3A] dark:bg-slate-800 border border-transparent dark:border-slate-700 flex items-center justify-center text-[#42B895] shadow-xs">
             <Sparkles className="w-5 h-5" />
           </div>
-          <span className="text-xl font-bold tracking-tight text-[#172B3A]">Freshfold</span>
+          <span className="text-xl font-bold tracking-tight text-[#172B3A] dark:text-white transition-colors">Freshfold</span>
         </Link>
 
-        <Link
-          to={`/login?role=${activeRole}`}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#172B3A] hover:text-[#42B895] transition"
-        >
-          <span>Already registered?</span>
-          <span className="text-[#42B895] underline">Sign In</span>
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link
+            to={`/login?role=${activeRole}`}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#172B3A] dark:text-slate-200 hover:text-[#42B895] dark:hover:text-[#42B895] transition"
+          >
+            <span>Already registered?</span>
+            <span className="text-[#42B895] underline">Sign In</span>
+          </Link>
+        </div>
       </div>
 
       {/* Main Form Container */}
-      <div className="max-w-3xl mx-auto w-full">
+      <div className="max-w-3xl mx-auto w-full relative z-10">
         
         {/* Header Title */}
         <div className="text-center max-w-lg mx-auto mb-8 space-y-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DDF5E9] text-[#172B3A] text-xs font-bold uppercase tracking-wider border border-[#42B895]/30">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DDF5E9] dark:bg-[#133328] text-[#172B3A] dark:text-[#42B895] text-xs font-bold uppercase tracking-wider border border-[#42B895]/30">
             <ShieldCheck className="w-3.5 h-3.5 text-[#42B895]" />
             New Account Registration
           </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#172B3A] tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#172B3A] dark:text-white tracking-tight transition-colors">
             Create Your Account
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Join the smart laundry network as a resident customer or as an authorized service provider.
           </p>
         </div>
@@ -342,23 +356,23 @@ export default function RegisterPage() {
               setActiveRole('customer');
               setErrorMessage('');
             }}
-            className={`p-4 rounded-3xl border-2 text-left transition-all flex items-center justify-between ${
+            className={`p-4 rounded-3xl border-2 text-left transition-all flex items-center justify-between cursor-pointer ${
               activeRole === 'customer'
-                ? 'bg-white border-[#42B895] shadow-lg ring-4 ring-[#DDF5E9]/60'
-                : 'bg-white/80 border-slate-200 hover:border-slate-300 opacity-80'
+                ? 'bg-white dark:bg-slate-850 border-[#42B895] shadow-lg ring-4 ring-[#DDF5E9]/60 dark:ring-[#133328]/60'
+                : 'bg-white/80 dark:bg-slate-850/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 opacity-80'
             }`}
           >
             <div className="flex items-center gap-3">
               <div
                 className={`w-10 h-10 rounded-2xl flex items-center justify-center ${
-                  activeRole === 'customer' ? 'bg-[#172B3A] text-[#42B895]' : 'bg-slate-100 text-slate-500'
+                  activeRole === 'customer' ? 'bg-[#172B3A] dark:bg-slate-800 text-[#42B895]' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
                 }`}
               >
                 <UserCheck className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm sm:text-base font-extrabold text-[#172B3A]">Customer Account</h3>
-                <p className="text-[11px] text-slate-500">For Residents & Households</p>
+                <h3 className="text-sm sm:text-base font-extrabold text-[#172B3A] dark:text-white">Customer Account</h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">For Residents & Households</p>
               </div>
             </div>
             {activeRole === 'customer' && <CheckCircle2 className="w-5 h-5 text-[#42B895]" />}
@@ -371,39 +385,38 @@ export default function RegisterPage() {
               setActiveRole('provider');
               setErrorMessage('');
             }}
-            className={`p-4 rounded-3xl border-2 text-left transition-all flex items-center justify-between ${
+            className={`p-4 rounded-3xl border-2 text-left transition-all flex items-center justify-between cursor-pointer ${
               activeRole === 'provider'
-                ? 'bg-white border-[#172B3A] shadow-lg ring-4 ring-slate-200'
-                : 'bg-white/80 border-slate-200 hover:border-slate-300 opacity-80'
+                ? 'bg-white dark:bg-slate-850 border-[#172B3A] dark:border-[#42B895] shadow-lg ring-4 ring-slate-200 dark:ring-slate-800'
+                : 'bg-white/80 dark:bg-slate-850/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 opacity-80'
             }`}
           >
             <div className="flex items-center gap-3">
               <div
                 className={`w-10 h-10 rounded-2xl flex items-center justify-center ${
-                  activeRole === 'provider' ? 'bg-[#172B3A] text-white' : 'bg-slate-100 text-slate-500'
+                  activeRole === 'provider' ? 'bg-[#172B3A] dark:bg-slate-800 text-[#42B895]' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
                 }`}
               >
                 <Truck className="w-5 h-5 text-[#42B895]" />
               </div>
               <div>
-                <h3 className="text-sm sm:text-base font-extrabold text-[#172B3A]">Service Provider</h3>
-                <p className="text-[11px] text-slate-500">For Laundry Facilities & Drivers</p>
+                <h3 className="text-sm sm:text-base font-extrabold text-[#172B3A] dark:text-white">Provider Account</h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">For Fleet & Laundry Hubs</p>
               </div>
             </div>
-            {activeRole === 'provider' && <CheckCircle2 className="w-5 h-5 text-blue-600" />}
+            {activeRole === 'provider' && <CheckCircle2 className="w-5 h-5 text-[#42B895]" />}
           </button>
-
         </div>
 
         {/* 2. REGISTRATION FORM CARD */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-xl space-y-6">
+        <div className="bg-white dark:bg-slate-850 p-6 sm:p-10 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl transition-colors space-y-6">
           
           {/* Form Header */}
-          <div className="border-b border-slate-100 pb-4">
-            <h2 className="text-xl sm:text-2xl font-black text-[#172B3A]">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h2 className="text-xl sm:text-2xl font-black text-[#172B3A] dark:text-white">
               {activeRole === 'customer' ? 'Customer Profile Registration' : 'Partner Service Provider Enrollment'}
             </h2>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               {activeRole === 'customer'
                 ? 'Enter your contact details and apartment unit to unlock 10% community discounts.'
                 : 'Register your laundry business to receive assigned apartment collection batches.'}

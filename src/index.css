@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   :root {
     --primary: #172B3A;
@@ -11,10 +13,26 @@
     --error: #DC2626;
   }
 
+  .dark {
+    --primary: #0B131B;
+    --softbg: #070D13;
+    --mint: #133328;
+    --accent: #42B895;
+    --charcoal: #E2E8F0;
+    --muted: #94A3B8;
+  }
+
   body {
     background-color: #FAFCFB;
     color: #263238;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .dark body,
+  html.dark body {
+    background-color: #070D13;
+    color: #E2E8F0;
   }
 
   h1, h2, h3, h4, h5, h6 {

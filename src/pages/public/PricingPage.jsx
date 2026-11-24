@@ -51,20 +51,20 @@ export default function PricingPage() {
       
       {/* Page Header */}
       <div className="text-center max-w-3xl mx-auto space-y-3">
-        <span className="text-xs font-bold uppercase tracking-widest text-[#42B895] px-3.5 py-1 rounded-full bg-[#DDF5E9] inline-block">
+        <span className="text-xs font-bold uppercase tracking-widest text-[#42B895] px-3.5 py-1 rounded-full bg-[#DDF5E9] dark:bg-[#133328] inline-block">
           Honest & Upfront Rates
         </span>
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-[#172B3A] tracking-tight">
+        <h1 className="text-3xl sm:text-5xl font-extrabold text-[#172B3A] dark:text-white tracking-tight transition-colors">
           Clear, Simple & Transparent Pricing
         </h1>
-        <p className="text-sm sm:text-base text-slate-500 leading-relaxed">
+        <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 leading-relaxed">
           No hidden pickup surcharges or mysterious billing. All prices are verified and illustrative for academic demonstration.
         </p>
       </div>
 
       {/* Interactive Laundry Cost Estimator (PRD Requirement) */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden max-w-4xl mx-auto">
-        <div className="bg-[#172B3A] p-6 text-white flex items-center justify-between">
+      <div className="bg-white dark:bg-slate-850 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden max-w-4xl mx-auto transition-colors">
+        <div className="bg-[#172B3A] dark:bg-slate-900 p-6 text-white flex items-center justify-between border-b border-transparent dark:border-slate-800">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-[#42B895]/20 text-[#42B895]">
               <Calculator className="w-6 h-6" />
@@ -84,13 +84,13 @@ export default function PricingPage() {
           {/* Controls */}
           <div className="lg:col-span-7 space-y-6">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
                 1. Select Service Type
               </label>
               <select
                 value={calcService}
                 onChange={(e) => setCalcService(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold text-[#172B3A]"
+                className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-[#172B3A] dark:text-white"
               >
                 {services.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -236,39 +236,39 @@ export default function PricingPage() {
               className={`rounded-3xl p-8 border flex flex-col justify-between transition-all ${
                 plan.highlight
                   ? 'bg-[#172B3A] text-white border-slate-700 shadow-xl ring-2 ring-[#42B895]'
-                  : 'bg-white text-[#263238] border-slate-200 shadow-xs hover:shadow-md'
+                  : 'bg-white dark:bg-slate-850 text-[#263238] dark:text-[#E2E8F0] border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between">
                   <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-                    plan.highlight ? 'bg-[#42B895] text-[#172B3A]' : 'bg-[#DDF5E9] text-[#172B3A]'
+                    plan.highlight ? 'bg-[#42B895] text-[#172B3A]' : 'bg-[#DDF5E9] dark:bg-[#133328] text-[#172B3A] dark:text-[#42B895]'
                   }`}>
                     {plan.badge}
                   </span>
-                  <span className={`text-xs ${plan.highlight ? 'text-slate-300' : 'text-slate-500'}`}>
+                  <span className={`text-xs ${plan.highlight ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'}`}>
                     {plan.tier}
                   </span>
                 </div>
 
-                <h3 className={`text-2xl font-bold mt-3 ${plan.highlight ? 'text-white' : 'text-[#172B3A]'}`}>
+                <h3 className={`text-2xl font-bold mt-3 ${plan.highlight ? 'text-white' : 'text-[#172B3A] dark:text-white'}`}>
                   {plan.name}
                 </h3>
 
                 <div className="mt-4 flex items-baseline gap-1">
-                  <span className={`text-4xl font-black ${plan.highlight ? 'text-white' : 'text-[#172B3A]'}`}>
+                  <span className={`text-4xl font-black ${plan.highlight ? 'text-white' : 'text-[#172B3A] dark:text-white'}`}>
                     ₹{plan.price}
                   </span>
-                  <span className={`text-xs ${plan.highlight ? 'text-slate-300' : 'text-slate-500'}`}>
+                  <span className={`text-xs ${plan.highlight ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'}`}>
                     /{plan.period}
                   </span>
                 </div>
 
-                <div className={`mt-6 pt-6 border-t ${plan.highlight ? 'border-slate-700' : 'border-slate-100'} space-y-3 text-xs`}>
+                <div className={`mt-6 pt-6 border-t ${plan.highlight ? 'border-slate-700' : 'border-slate-100 dark:border-slate-800'} space-y-3 text-xs`}>
                   {plan.features.map((feat, i) => (
                     <div key={i} className="flex items-center gap-2.5">
                       <Check className={`w-4 h-4 shrink-0 stroke-[2.5] ${plan.highlight ? 'text-[#42B895]' : 'text-[#42B895]'}`} />
-                      <span className={plan.highlight ? 'text-slate-200' : 'text-slate-600'}>{feat}</span>
+                      <span className={plan.highlight ? 'text-slate-200' : 'text-slate-600 dark:text-slate-300'}>{feat}</span>
                     </div>
                   ))}
                 </div>

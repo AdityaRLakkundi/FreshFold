@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
+import ThemeToggle from '../common/ThemeToggle';
 import { 
   Sparkles, 
   Home, 
@@ -222,20 +223,20 @@ export default function DashboardLayout({ role }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 bg-[#FAFCFB] dark:bg-[#070D13] text-[#263238] dark:text-[#E2E8F0] transition-colors duration-300">
         
         {/* Dashboard Top Header */}
-        <header className="h-20 bg-white border-b border-slate-100 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-8 z-20 shadow-2xs">
+        <header className="h-20 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20 shadow-2xs transition-colors duration-300">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100"
+              className="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
               aria-label="Open sidebar"
             >
               <Menu className="w-6 h-6" />
             </button>
             <div>
-              <h1 className="text-lg font-bold text-[#172B3A]">{roleTitleMap[role]}</h1>
+              <h1 className="text-lg font-bold text-[#172B3A] dark:text-white transition-colors">{roleTitleMap[role]}</h1>
               <p className="text-xs text-slate-400 hidden sm:block">
                 {role === 'customer' && 'Apartment Resident Self-Care & Garment Passport'}
                 {role === 'staff' && 'Collection route updates & facility processing'}
@@ -247,6 +248,9 @@ export default function DashboardLayout({ role }) {
 
           {/* Quick Header CTA */}
           <div className="flex items-center gap-3">
+            {/* Theme Toggle (Dark & Light Mode) */}
+            <ThemeToggle />
+
             <span className={`text-xs px-3 py-1 rounded-full border font-semibold hidden md:inline-flex items-center gap-1.5 ${roleColorMap[role]}`}>
               <span className="w-2 h-2 rounded-full bg-current animate-pulse" />
               Role: {role.toUpperCase()}
@@ -255,9 +259,9 @@ export default function DashboardLayout({ role }) {
             {role === 'customer' && (
               <Link
                 to="/customer/book"
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#172B3A] hover:bg-[#223c50] shadow-sm transition"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#172B3A] hover:bg-[#223c50] dark:bg-[#42B895] dark:text-[#0B131B] dark:hover:bg-[#38a081] shadow-sm transition"
               >
-                <CalendarPlus className="w-3.5 h-3.5 text-[#42B895]" />
+                <CalendarPlus className="w-3.5 h-3.5 text-[#42B895] dark:text-[#0B131B]" />
                 <span>Book Pickup</span>
               </Link>
             )}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
+import ThemeToggle from '../../components/common/ThemeToggle';
 import { 
   Sparkles, 
   LogIn, 
@@ -155,13 +156,23 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFCFB] flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FAFCFB] dark:bg-[#070D13] text-[#263238] dark:text-[#E2E8F0] flex flex-col justify-between py-8 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors duration-300">
       
-      {/* Top Bar with Return to Home */}
-      <div className="max-w-6xl mx-auto w-full flex items-center justify-between pb-6">
+      {/* Suitable Laundry Background Image Layer */}
+      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1545173168-9f1947eebb7f?auto=format&fit=crop&w=2000&q=80"
+          alt="Freshfold laundry facility"
+          className="w-full h-full object-cover opacity-10 dark:opacity-5 filter blur-[1px]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FAFCFB]/90 via-[#FAFCFB]/95 to-[#FAFCFB] dark:from-[#070D13]/90 dark:via-[#070D13]/95 dark:to-[#070D13] transition-colors" />
+      </div>
+
+      {/* Top Bar with Return to Home & Theme Toggle */}
+      <div className="max-w-6xl mx-auto w-full flex items-center justify-between pb-6 relative z-10">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#172B3A] bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-2xs hover:shadow-xs transition group"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-[#172B3A] dark:hover:text-white bg-white dark:bg-slate-800 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs hover:shadow-xs transition group"
         >
           <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:-translate-x-1 transition-transform" />
           <span>Return to Home</span>
@@ -169,34 +180,37 @@ export default function LoginPage() {
 
         {/* Brand Link */}
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#172B3A] flex items-center justify-center text-[#42B895] shadow-xs">
+          <div className="w-9 h-9 rounded-xl bg-[#172B3A] dark:bg-slate-800 border border-transparent dark:border-slate-700 flex items-center justify-center text-[#42B895] shadow-xs">
             <Sparkles className="w-5 h-5" />
           </div>
-          <span className="text-xl font-bold tracking-tight text-[#172B3A]">Freshfold</span>
+          <span className="text-xl font-bold tracking-tight text-[#172B3A] dark:text-white transition-colors">Freshfold</span>
         </Link>
 
-        <Link
-          to={`/register?role=${activeRole}`}
-          className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-[#172B3A] hover:text-[#42B895] transition"
-        >
-          <span>Need an account?</span>
-          <span className="text-[#42B895] underline">Register</span>
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link
+            to={`/register?role=${activeRole}`}
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-[#172B3A] dark:text-slate-200 hover:text-[#42B895] dark:hover:text-[#42B895] transition"
+          >
+            <span>Need an account?</span>
+            <span className="text-[#42B895] underline">Register</span>
+          </Link>
+        </div>
       </div>
 
       {/* Main Container */}
-      <div className="max-w-4xl mx-auto w-full">
+      <div className="max-w-4xl mx-auto w-full relative z-10">
         
         {/* Header Title */}
         <div className="text-center max-w-lg mx-auto mb-8 space-y-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DDF5E9] text-[#172B3A] text-xs font-bold uppercase tracking-wider border border-[#42B895]/30">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DDF5E9] dark:bg-[#133328] text-[#172B3A] dark:text-[#42B895] text-xs font-bold uppercase tracking-wider border border-[#42B895]/30">
             <ShieldCheck className="w-3.5 h-3.5 text-[#42B895]" />
             Smart Authentication Portal
           </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#172B3A] tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#172B3A] dark:text-white tracking-tight transition-colors">
             Sign In to Your Workspace
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Select your account profile below to access your tailored dashboard and tools.
           </p>
         </div>
@@ -211,10 +225,10 @@ export default function LoginPage() {
               setActiveRole('customer');
               setErrorMessage('');
             }}
-            className={`p-5 rounded-3xl border-2 text-left transition-all duration-200 relative overflow-hidden flex flex-col justify-between ${
+            className={`p-5 rounded-3xl border-2 text-left transition-all duration-200 relative overflow-hidden flex flex-col justify-between cursor-pointer ${
               activeRole === 'customer'
-                ? 'bg-white border-[#42B895] shadow-lg ring-4 ring-[#DDF5E9]/60'
-                : 'bg-white/80 border-slate-200 hover:border-slate-300 hover:bg-white shadow-2xs opacity-85 hover:opacity-100'
+                ? 'bg-white dark:bg-slate-850 border-[#42B895] shadow-lg ring-4 ring-[#DDF5E9]/60 dark:ring-[#133328]/60'
+                : 'bg-white/80 dark:bg-slate-850/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-850 shadow-2xs opacity-85 hover:opacity-100'
             }`}
           >
             {activeRole === 'customer' && (
@@ -228,20 +242,20 @@ export default function LoginPage() {
               <div
                 className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors ${
                   activeRole === 'customer'
-                    ? 'bg-[#172B3A] text-[#42B895] shadow-xs'
-                    : 'bg-slate-100 text-slate-600'
+                    ? 'bg-[#172B3A] dark:bg-slate-800 text-[#42B895] shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                 }`}
               >
                 <UserCheck className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-[#172B3A]">Customer Login</h3>
-                <p className="text-xs text-slate-500">Residents & Household Care</p>
+                <h3 className="text-base font-extrabold text-[#172B3A] dark:text-white">Customer Login</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Residents & Household Care</p>
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-500">Track Garments & Book Pickups</span>
+            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <span className="text-slate-500 dark:text-slate-400">Track Garments & Book Pickups</span>
               <span className={`font-bold ${activeRole === 'customer' ? 'text-[#42B895]' : 'text-slate-400'}`}>
                 {activeRole === 'customer' ? 'Selected ✓' : 'Select'}
               </span>
@@ -255,10 +269,10 @@ export default function LoginPage() {
               setActiveRole('provider');
               setErrorMessage('');
             }}
-            className={`p-5 rounded-3xl border-2 text-left transition-all duration-200 relative overflow-hidden flex flex-col justify-between ${
+            className={`p-5 rounded-3xl border-2 text-left transition-all duration-200 relative overflow-hidden flex flex-col justify-between cursor-pointer ${
               activeRole === 'provider'
-                ? 'bg-white border-[#172B3A] shadow-lg ring-4 ring-slate-200'
-                : 'bg-white/80 border-slate-200 hover:border-slate-300 hover:bg-white shadow-2xs opacity-85 hover:opacity-100'
+                ? 'bg-white dark:bg-slate-850 border-[#172B3A] dark:border-[#42B895] shadow-lg ring-4 ring-slate-200 dark:ring-slate-800'
+                : 'bg-white/80 dark:bg-slate-850/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-850 shadow-2xs opacity-85 hover:opacity-100'
             }`}
           >
             {activeRole === 'provider' && (
@@ -272,21 +286,21 @@ export default function LoginPage() {
               <div
                 className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors ${
                   activeRole === 'provider'
-                    ? 'bg-[#172B3A] text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600'
+                    ? 'bg-[#172B3A] dark:bg-slate-800 text-white shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                 }`}
               >
                 <Truck className="w-6 h-6 text-[#42B895]" />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-[#172B3A]">Service Provider Login</h3>
-                <p className="text-xs text-slate-500">Laundry Hubs, Drivers & Facilities</p>
+                <h3 className="text-base font-extrabold text-[#172B3A] dark:text-white">Service Provider Login</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Laundry Hubs, Drivers & Facilities</p>
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-500">Pickups, Intake Inspection & Orders</span>
-              <span className={`font-bold ${activeRole === 'provider' ? 'text-blue-700' : 'text-slate-400'}`}>
+            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <span className="text-slate-500 dark:text-slate-400">Pickups, Intake Inspection & Orders</span>
+              <span className={`font-bold ${activeRole === 'provider' ? 'text-blue-500' : 'text-slate-400'}`}>
                 {activeRole === 'provider' ? 'Selected ✓' : 'Select'}
               </span>
             </div>
@@ -295,7 +309,7 @@ export default function LoginPage() {
         </div>
 
         {/* 2. LOGIN CARD */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="bg-white dark:bg-slate-850 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors">
           
           {/* Left: Form Area */}
           <div className="lg:col-span-7 p-6 sm:p-10 space-y-6">
@@ -349,7 +363,7 @@ export default function LoginPage() {
               
               {/* Email / Identifier Field */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                   {activeRole === 'customer' ? 'Email Address' : 'Registered Email or Mobile Number'}
                 </label>
                 <div className="relative">
@@ -366,7 +380,7 @@ export default function LoginPage() {
                         ? 'e.g. priya.sharma@example.com'
                         : 'e.g. ramesh.logistics@freshfold.com or 9820044556'
                     }
-                    className="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-300 text-xs sm:text-sm font-medium text-[#172B3A] placeholder:text-slate-400 focus:ring-2 focus:ring-[#42B895] focus:border-[#42B895] focus:outline-hidden transition bg-[#FAFCFB]"
+                    className="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-medium text-[#172B3A] dark:text-white placeholder:text-slate-400 focus:ring-2 focus:ring-[#42B895] focus:border-[#42B895] focus:outline-hidden transition bg-[#FAFCFB] dark:bg-slate-900"
                   />
                 </div>
               </div>
@@ -374,7 +388,7 @@ export default function LoginPage() {
               {/* Password Field with Show/Hide Toggle */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                     Password
                   </label>
                   <button
@@ -384,7 +398,7 @@ export default function LoginPage() {
                       setForgotEmail(identifier);
                       setIsForgotModalOpen(true);
                     }}
-                    className="text-xs font-bold text-[#42B895] hover:text-[#379e7f] hover:underline transition"
+                    className="text-xs font-bold text-[#42B895] hover:text-[#379e7f] hover:underline transition cursor-pointer"
                   >
                     Forgot password?
                   </button>
@@ -399,12 +413,12 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full pl-10 pr-12 py-3 rounded-2xl border border-slate-300 text-xs sm:text-sm font-medium text-[#172B3A] placeholder:text-slate-400 focus:ring-2 focus:ring-[#42B895] focus:border-[#42B895] focus:outline-hidden transition bg-[#FAFCFB]"
+                    className="w-full pl-10 pr-12 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-medium text-[#172B3A] dark:text-white placeholder:text-slate-400 focus:ring-2 focus:ring-[#42B895] focus:border-[#42B895] focus:outline-hidden transition bg-[#FAFCFB] dark:bg-slate-900"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -419,9 +433,9 @@ export default function LoginPage() {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-[#42B895] focus:ring-[#42B895] cursor-pointer"
+                    className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-[#42B895] focus:ring-[#42B895] cursor-pointer"
                   />
-                  <span className="text-xs font-semibold text-slate-600">Remember my session</span>
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Remember my session</span>
                 </label>
 
                 <span className="text-[11px] text-slate-400">256-bit SSL encrypted</span>
@@ -432,12 +446,12 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className={`w-full py-3.5 rounded-2xl font-extrabold text-sm text-white shadow-md transition-all flex items-center justify-center gap-2.5 ${
+                  className={`w-full py-3.5 rounded-2xl font-extrabold text-sm text-white dark:text-[#0B131B] shadow-md transition-all flex items-center justify-center gap-2.5 cursor-pointer ${
                     isLoading
                       ? 'bg-slate-400 cursor-not-allowed'
                       : activeRole === 'customer'
-                      ? 'bg-[#172B3A] hover:bg-[#223c50] shadow-slate-900/10'
-                      : 'bg-[#172B3A] hover:bg-[#223c50] shadow-blue-900/10'
+                      ? 'bg-[#172B3A] dark:bg-[#42B895] hover:bg-[#223c50] dark:hover:bg-[#38a081] shadow-slate-900/10'
+                      : 'bg-[#172B3A] dark:bg-[#42B895] hover:bg-[#223c50] dark:hover:bg-[#38a081] shadow-blue-900/10'
                   }`}
                 >
                   {isLoading ? (
@@ -447,26 +461,26 @@ export default function LoginPage() {
                     </>
                   ) : (
                     <>
-                      <LogIn className="w-4 h-4 text-[#42B895]" />
+                      <LogIn className="w-4 h-4 text-[#42B895] dark:text-[#0B131B]" />
                       <span>
                         {activeRole === 'customer'
                           ? 'Sign In to Customer Dashboard'
                           : 'Sign In to Provider Console'}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-slate-300" />
+                      <ArrowRight className="w-4 h-4 text-slate-300 dark:text-[#0B131B]" />
                     </>
                   )}
                 </button>
               </div>
 
               {/* Registration Toggle Footer */}
-              <div className="pt-4 border-t border-slate-100 text-center text-xs text-slate-600 space-y-1">
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-600 dark:text-slate-400 space-y-1">
                 {activeRole === 'customer' ? (
                   <p>
                     Don't have a customer account?{' '}
                     <Link
                       to="/register?role=customer"
-                      className="font-bold text-[#172B3A] hover:text-[#42B895] underline underline-offset-2"
+                      className="font-bold text-[#172B3A] dark:text-[#42B895] hover:text-[#42B895] underline underline-offset-2"
                     >
                       Create a new customer account
                     </Link>
@@ -476,7 +490,7 @@ export default function LoginPage() {
                     New partner facility or courier?{' '}
                     <Link
                       to="/register?role=provider"
-                      className="font-bold text-[#172B3A] hover:text-blue-700 underline underline-offset-2"
+                      className="font-bold text-[#172B3A] dark:text-[#42B895] hover:text-blue-700 underline underline-offset-2"
                     >
                       Register as a Service Provider
                     </Link>
@@ -487,19 +501,19 @@ export default function LoginPage() {
             </form>
 
             {/* Demo Credentials Quick Pill */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500 space-y-1">
-              <span className="font-bold text-slate-700 flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 space-y-1">
+              <span className="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5 text-[#42B895]" />
                 Demo Credentials Available
               </span>
               <p className="text-[11px] leading-relaxed">
                 {activeRole === 'customer' ? (
                   <>
-                    <strong>Email:</strong> <code className="text-[#172B3A] font-semibold">priya.sharma@example.com</code> | <strong>Password:</strong> <code className="text-[#172B3A] font-semibold">password123</code>
+                    <strong>Email:</strong> <code className="text-[#172B3A] dark:text-[#42B895] font-semibold">priya.sharma@example.com</code> | <strong>Password:</strong> <code className="text-[#172B3A] dark:text-[#42B895] font-semibold">password123</code>
                   </>
                 ) : (
                   <>
-                    <strong>Email:</strong> <code className="text-[#172B3A] font-semibold">ramesh.logistics@freshfold.com</code> | <strong>Password:</strong> <code className="text-[#172B3A] font-semibold">provider123</code>
+                    <strong>Email:</strong> <code className="text-[#172B3A] dark:text-[#42B895] font-semibold">ramesh.logistics@freshfold.com</code> | <strong>Password:</strong> <code className="text-[#172B3A] dark:text-[#42B895] font-semibold">provider123</code>
                   </>
                 )}
               </p>

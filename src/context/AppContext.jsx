@@ -82,6 +82,35 @@ export const DEMO_USERS = {
 };
 
 export const AppProvider = ({ children }) => {
+  // Theme state: 'light' or 'dark'
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem('freshfold_theme');
+    if (savedTheme) return savedTheme;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+      document.body.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+      document.body.classList.remove('dark');
+    }
+    localStorage.setItem('freshfold_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  const setThemeMode = (mode) => {
+    if (mode === 'dark' || mode === 'light') {
+      setTheme(mode);
+    }
+  };
+
   // Load user session: strictly default to unauthenticated 'guest' unless a user is logged in
   const [currentUser, setCurrentUser] = useState(() => {
     const savedUser = localStorage.getItem('freshfold_user');
@@ -565,6 +594,9 @@ export const AppProvider = ({ children }) => {
   return (
     <AppContext.Provider
       value={{
+        theme,
+        toggleTheme,
+        setThemeMode,
         currentRole,
         currentUser,
         switchRole,
