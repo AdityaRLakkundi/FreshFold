@@ -669,9 +669,16 @@ export default function LoginPage() {
         </Modal>
       )}
 
-      {/* Footer copyright */}
-      <div className="text-center text-xs text-slate-400 pt-6">
-        © {new Date().getFullYear()} Freshfold Smart Laundry Technologies. All rights reserved.
+      {/* Footer copyright & discreet Admin Portal link */}
+      <div className="text-center text-xs text-slate-400 pt-6 relative z-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+        <span>© {new Date().getFullYear()} Freshfold Smart Laundry Technologies. All rights reserved.</span>
+        <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">•</span>
+        <Link
+          to="/admin/login"
+          className="text-slate-400 hover:text-[#172B3A] dark:hover:text-[#42B895] transition-colors underline-offset-2 hover:underline"
+        >
+          Admin Portal
+        </Link>
       </div>
 
     </div>

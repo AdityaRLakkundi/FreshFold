@@ -43,13 +43,13 @@ export default function ServicesPage() {
       
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto space-y-3">
-        <span className="text-xs font-bold uppercase tracking-widest text-[#42B895] px-3.5 py-1 rounded-full bg-[#DDF5E9] inline-block">
+        <span className="text-xs font-bold uppercase tracking-widest text-[#42B895] px-3.5 py-1 rounded-full bg-[#DDF5E9] dark:bg-[#133328] border border-transparent dark:border-[#42B895]/30 inline-block">
           Complete Fabric Care Portfolio
         </span>
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-[#172B3A] tracking-tight">
+        <h1 className="text-3xl sm:text-5xl font-extrabold text-[#172B3A] dark:text-white tracking-tight transition-colors">
           Specialized Garment & Household Services
         </h1>
-        <p className="text-sm sm:text-base text-slate-500 leading-relaxed">
+        <p className="text-sm sm:text-base text-slate-500 dark:text-slate-300 leading-relaxed transition-colors">
           From everyday cottons to ceremonial silks, every garment is treated with tailored bio-detergents, controlled temperature drying, and precision finishing.
         </p>
 
@@ -64,10 +64,10 @@ export default function ServicesPage() {
             <button
               key={tab.id}
               onClick={() => setActiveFilter(tab.id)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                 activeFilter === tab.id
-                  ? 'bg-[#172B3A] text-white shadow-sm'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                  ? 'bg-[#172B3A] dark:bg-[#42B895] text-white dark:text-[#0B131B] shadow-sm'
+                  : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
               }`}
             >
               {tab.label}
@@ -159,18 +159,18 @@ export default function ServicesPage() {
               <Flame className="w-6 h-6 text-amber-600 dark:text-amber-400" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#172B3A]">High-Pressure Steam Boiler</h4>
-              <p className="text-xs text-slate-500 mt-1">Zero scorch marks; sanitized with 140°C continuous steam pressure.</p>
+              <h4 className="text-sm font-bold text-[#172B3A] dark:text-white">High-Pressure Steam Boiler</h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Zero scorch marks; sanitized with 140°C continuous steam pressure.</p>
             </div>
           </div>
 
           <div className="flex flex-col md:flex-row items-center md:items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-[#42B895]/40 flex items-center justify-center text-[#42B895] shrink-0 shadow-xs">
-              <ShieldCheck className="w-6 h-6 text-blue-600" />
+            <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-[#42B895]/40 flex items-center justify-center text-[#42B895] shrink-0 shadow-xs">
+              <ShieldCheck className="w-6 h-6 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#172B3A]">Garment Passport Barcodes</h4>
-              <p className="text-xs text-slate-500 mt-1">Individual garment tracking preventing cross-customer mix-ups.</p>
+              <h4 className="text-sm font-bold text-[#172B3A] dark:text-white">Garment Passport Barcodes</h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Individual garment tracking preventing cross-customer mix-ups.</p>
             </div>
           </div>
         </div>

@@ -242,7 +242,7 @@ export default function PricingPage() {
               <div>
                 <div className="flex items-center justify-between">
                   <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-                    plan.highlight ? 'bg-[#42B895] text-[#172B3A]' : 'bg-[#DDF5E9] dark:bg-[#133328] text-[#172B3A] dark:text-[#42B895]'
+                    plan.highlight ? 'bg-[#42B895] text-[#172B3A] dark:text-[#0B131B]' : 'bg-[#DDF5E9] dark:bg-[#133328] text-[#172B3A] dark:text-[#42B895]'
                   }`}>
                     {plan.badge}
                   </span>
@@ -283,10 +283,10 @@ export default function PricingPage() {
                       navigate('/login?role=customer');
                     }
                   }}
-                  className={`w-full py-3 rounded-xl font-bold text-xs transition shadow-xs flex items-center justify-center gap-2 ${
+                  className={`w-full py-3 rounded-xl font-bold text-xs transition shadow-xs flex items-center justify-center gap-2 cursor-pointer ${
                     plan.highlight
-                      ? 'bg-[#42B895] text-[#172B3A] hover:bg-[#379e7f]'
-                      : 'bg-[#172B3A] text-white hover:bg-[#223c50]'
+                      ? 'bg-[#42B895] text-[#172B3A] dark:text-[#0B131B] hover:bg-[#379e7f]'
+                      : 'bg-[#172B3A] dark:bg-[#42B895] text-white dark:text-[#0B131B] hover:bg-[#223c50] dark:hover:bg-[#38a081]'
                   }`}
                 >
                   <span>Select {plan.name}</span>

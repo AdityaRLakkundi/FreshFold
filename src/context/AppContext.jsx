@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import {
   INITIAL_SERVICES,
   INITIAL_BUILDINGS,
@@ -9,6 +9,16 @@ import {
   SUBSCRIPTION_PLANS,
   INITIAL_GARMENT_TYPES
 } from './mockData';
+import {
+  STORAGE_KEYS,
+  loadFromStorage,
+  saveToStorage,
+  loadStringFromStorage,
+  saveStringToStorage,
+  removeFromStorage,
+  clearDomainStorage,
+  isAuthorizedAdminSession
+} from '../services/storageService';
 
 const AppContext = createContext();
 
@@ -20,6 +30,7 @@ export const INITIAL_CUSTOMERS = [
     phone: '+91 98451 98765',
     password: 'password123',
     role: 'customer',
+    status: 'Active',
     addressType: 'apartment',
     buildingId: 'bldg-1',
     buildingName: 'Green Glen Palms',
@@ -54,6 +65,28 @@ export const INITIAL_PROVIDERS = [
   }
 ];
 
+export const INITIAL_ADMINS = [
+  {
+    id: 'admin-root',
+    name: 'Operations Director',
+    email: 'superadmin@freshfold.com',
+    phone: '+91 98000 00000',
+    password: 'admin123',
+    role: 'admin',
+    status: 'Active',
+    title: 'Head of Operations & City Logistics',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'
+  }
+];
+
+export const INITIAL_SYSTEM_SETTINGS = {
+  communityDiscountPct: 10,
+  waterSavingRatio: 8.5,
+  carbonOffsetRatio: 0.32,
+  expressMultiplier: 1.4,
+  autoBarcodeScan: true
+};
+
 export const DEMO_USERS = {
   customer: INITIAL_CUSTOMERS[0],
   staff: INITIAL_PROVIDERS[0],
@@ -69,22 +102,13 @@ export const DEMO_USERS = {
     title: 'RWA President & Community Liaison',
     avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80'
   },
-  admin: {
-    id: 'admin-root',
-    name: 'Operations Director',
-    email: 'superadmin@freshfold.com',
-    phone: '+91 98000 00000',
-    password: 'admin123',
-    role: 'admin',
-    title: 'Head of Operations & City Logistics',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'
-  }
+  admin: INITIAL_ADMINS[0]
 };
 
 export const AppProvider = ({ children }) => {
   // Theme state: 'light' or 'dark'
   const [theme, setTheme] = useState(() => {
-    const savedTheme = localStorage.getItem('freshfold_theme');
+    const savedTheme = loadStringFromStorage(STORAGE_KEYS.THEME, '');
     if (savedTheme) return savedTheme;
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
@@ -98,7 +122,7 @@ export const AppProvider = ({ children }) => {
       root.classList.remove('dark');
       document.body.classList.remove('dark');
     }
-    localStorage.setItem('freshfold_theme', theme);
+    saveStringToStorage(STORAGE_KEYS.THEME, theme);
   }, [theme]);
 
   const toggleTheme = () => {
@@ -111,97 +135,118 @@ export const AppProvider = ({ children }) => {
     }
   };
 
-  // Load user session: strictly default to unauthenticated 'guest' unless a user is logged in
-  const [currentUser, setCurrentUser] = useState(() => {
-    const savedUser = localStorage.getItem('freshfold_user');
-    if (savedUser) {
-      try {
-        return JSON.parse(savedUser);
-      } catch (e) {
-        return null;
-      }
-    }
-    return null;
-  });
+  // Authorized Admin Directory
+  const [admins, setAdmins] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.ADMINS, INITIAL_ADMINS)
+  );
+
+  // Load user session: strictly default to unauthenticated 'guest' unless a valid user is logged in
+  const [currentUser, setCurrentUser] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.USER, null)
+  );
 
   const [currentRole, setCurrentRole] = useState(() => {
-    const savedUser = localStorage.getItem('freshfold_user');
-    if (savedUser) {
-      return localStorage.getItem('freshfold_role') || 'guest';
+    const savedUser = loadFromStorage(STORAGE_KEYS.USER, null);
+    if (savedUser && savedUser.role) {
+      const savedRole = loadStringFromStorage(STORAGE_KEYS.ROLE, 'guest');
+      return savedUser.role === savedRole ? savedRole : 'guest';
     }
     return 'guest';
   });
 
-  const [customers, setCustomers] = useState(() => {
-    const saved = localStorage.getItem('freshfold_customers');
-    return saved ? JSON.parse(saved) : INITIAL_CUSTOMERS;
-  });
+  // Strict session integrity verification (guards against role tampering in localStorage)
+  const isAdminAuthorized = useMemo(
+    () => isAuthorizedAdminSession(currentUser, currentRole, admins),
+    [currentUser, currentRole, admins]
+  );
 
-  const [providers, setProviders] = useState(() => {
-    const saved = localStorage.getItem('freshfold_providers');
-    return saved ? JSON.parse(saved) : INITIAL_PROVIDERS;
-  });
+  useEffect(() => {
+    if (currentRole === 'admin' && !isAdminAuthorized) {
+      setCurrentRole('guest');
+      setCurrentUser(null);
+      saveStringToStorage(STORAGE_KEYS.ROLE, 'guest');
+      removeFromStorage(STORAGE_KEYS.USER);
+    }
+  }, [currentRole, isAdminAuthorized]);
 
-  const [orders, setOrders] = useState(() => {
-    const saved = localStorage.getItem('freshfold_orders');
-    return saved ? JSON.parse(saved) : INITIAL_ORDERS;
-  });
+  const [customers, setCustomers] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.CUSTOMERS, INITIAL_CUSTOMERS)
+  );
 
-  const [services, setServices] = useState(() => {
-    const saved = localStorage.getItem('freshfold_services');
-    return saved ? JSON.parse(saved) : INITIAL_SERVICES;
-  });
+  const [providers, setProviders] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.PROVIDERS, INITIAL_PROVIDERS)
+  );
 
-  const [buildings, setBuildings] = useState(() => {
-    const saved = localStorage.getItem('freshfold_buildings');
-    return saved ? JSON.parse(saved) : INITIAL_BUILDINGS;
-  });
+  const [orders, setOrders] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.ORDERS, INITIAL_ORDERS)
+  );
 
-  const [staffList, setStaffList] = useState(() => {
-    const saved = localStorage.getItem('freshfold_staff');
-    return saved ? JSON.parse(saved) : INITIAL_STAFF;
-  });
+  const [services, setServices] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.SERVICES, INITIAL_SERVICES)
+  );
 
-  const [complaints, setComplaints] = useState(() => {
-    const saved = localStorage.getItem('freshfold_complaints');
-    return saved ? JSON.parse(saved) : INITIAL_COMPLAINTS;
-  });
+  const [buildings, setBuildings] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.BUILDINGS, INITIAL_BUILDINGS)
+  );
 
-  const [announcements, setAnnouncements] = useState(() => {
-    const saved = localStorage.getItem('freshfold_announcements');
-    return saved ? JSON.parse(saved) : INITIAL_ANNOUNCEMENTS;
-  });
+  const [staffList, setStaffList] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.STAFF, INITIAL_STAFF)
+  );
+
+  const [complaints, setComplaints] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.COMPLAINTS, INITIAL_COMPLAINTS)
+  );
+
+  const [announcements, setAnnouncements] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.ANNOUNCEMENTS, INITIAL_ANNOUNCEMENTS)
+  );
+
+  const [systemSettings, setSystemSettings] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.SYSTEM_SETTINGS, INITIAL_SYSTEM_SETTINGS)
+  );
 
   const [toast, setToast] = useState(null);
 
-  // Sync to localStorage
+  // Sync domain state via storage adapter
   useEffect(() => {
-    localStorage.setItem('freshfold_orders', JSON.stringify(orders));
+    saveToStorage(STORAGE_KEYS.ADMINS, admins);
+  }, [admins]);
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.ORDERS, orders);
   }, [orders]);
 
   useEffect(() => {
-    localStorage.setItem('freshfold_customers', JSON.stringify(customers));
+    saveToStorage(STORAGE_KEYS.CUSTOMERS, customers);
   }, [customers]);
 
   useEffect(() => {
-    localStorage.setItem('freshfold_providers', JSON.stringify(providers));
+    saveToStorage(STORAGE_KEYS.PROVIDERS, providers);
   }, [providers]);
 
   useEffect(() => {
-    localStorage.setItem('freshfold_services', JSON.stringify(services));
+    saveToStorage(STORAGE_KEYS.SERVICES, services);
   }, [services]);
 
   useEffect(() => {
-    localStorage.setItem('freshfold_staff', JSON.stringify(staffList));
+    saveToStorage(STORAGE_KEYS.BUILDINGS, buildings);
+  }, [buildings]);
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.STAFF, staffList);
   }, [staffList]);
 
   useEffect(() => {
-    localStorage.setItem('freshfold_complaints', JSON.stringify(complaints));
+    saveToStorage(STORAGE_KEYS.COMPLAINTS, complaints);
   }, [complaints]);
 
   useEffect(() => {
-    localStorage.setItem('freshfold_announcements', JSON.stringify(announcements));
+    saveToStorage(STORAGE_KEYS.ANNOUNCEMENTS, announcements);
   }, [announcements]);
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.SYSTEM_SETTINGS, systemSettings);
+  }, [systemSettings]);
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type, id: Date.now() });
@@ -210,36 +255,54 @@ export const AppProvider = ({ children }) => {
     }, 4500);
   };
 
+  const requireAdminAccess = () => {
+    if (!isAdminAuthorized) {
+      showToast('Access Denied: Administrator privileges are required for this action.', 'error');
+      return false;
+    }
+    return true;
+  };
+
   const logout = () => {
     setCurrentRole('guest');
     setCurrentUser(null);
-    localStorage.setItem('freshfold_role', 'guest');
-    localStorage.removeItem('freshfold_user');
+    saveStringToStorage(STORAGE_KEYS.ROLE, 'guest');
+    removeFromStorage(STORAGE_KEYS.USER);
     showToast('Signed out successfully.', 'info');
   };
 
   const switchRole = (newRole) => {
     setCurrentRole(newRole);
-    localStorage.setItem('freshfold_role', newRole);
+    saveStringToStorage(STORAGE_KEYS.ROLE, newRole);
     if (newRole === 'guest') {
       setCurrentUser(null);
-      localStorage.removeItem('freshfold_user');
+      removeFromStorage(STORAGE_KEYS.USER);
       showToast('Switched to Public Website view', 'info');
     } else {
       const user = DEMO_USERS[newRole] || (newRole === 'customer' ? customers[0] : providers[0]);
       setCurrentUser(user);
-      localStorage.setItem('freshfold_user', JSON.stringify(user));
+      saveToStorage(STORAGE_KEYS.USER, user);
       showToast(`Switched view to ${user.name || user.businessName} (${newRole.toUpperCase()})`, 'success');
     }
   };
 
-  // Dedicated Login Function with Role Separation
+  // Dedicated Login Function with strict Role Separation (Customer & Service Provider)
   const loginAuth = async ({ role, identifier, password, rememberMe }) => {
     const cleanId = (identifier || '').trim().toLowerCase();
     const cleanPhone = (identifier || '').trim().replace(/[\s+-]/g, '');
 
+    // Prevent admin accounts from logging in via standard login tabs
+    const isAdminAccount = admins.find(
+      (a) => a.email.toLowerCase() === cleanId || a.phone.replace(/[\s+-]/g, '') === cleanPhone
+    );
+    if (isAdminAccount) {
+      return {
+        success: false,
+        error: 'Admin accounts must authenticate through the dedicated Admin Portal.'
+      };
+    }
+
     if (role === 'customer') {
-      // Cross-role separation guard: Check if this identifier is a service provider account
       const isProvider = providers.find(
         (p) => p.email.toLowerCase() === cleanId || p.phone.replace(/[\s+-]/g, '') === cleanPhone
       );
@@ -263,22 +326,27 @@ export const AppProvider = ({ children }) => {
         };
       }
 
+      if (matched.status === 'Suspended') {
+        return {
+          success: false,
+          error: 'This customer account is currently suspended. Please contact Freshfold Operations Support.'
+        };
+      }
+
       setCurrentUser(matched);
       setCurrentRole('customer');
-      localStorage.setItem('freshfold_role', 'customer');
-      localStorage.setItem('freshfold_user', JSON.stringify(matched));
+      saveStringToStorage(STORAGE_KEYS.ROLE, 'customer');
+      saveToStorage(STORAGE_KEYS.USER, matched);
 
       if (rememberMe) {
-        localStorage.setItem('freshfold_remember_customer', JSON.stringify({ identifier: matched.email }));
+        saveToStorage(STORAGE_KEYS.REMEMBER_CUSTOMER, { identifier: matched.email });
       } else {
-        localStorage.removeItem('freshfold_remember_customer');
+        removeFromStorage(STORAGE_KEYS.REMEMBER_CUSTOMER);
       }
 
       showToast(`Welcome back, ${matched.name}!`, 'success');
       return { success: true, redirect: '/customer', user: matched };
     } else {
-      // Service Provider Login
-      // Cross-role separation guard: Customer cannot enter service provider portal
       const isCustomer = customers.find(
         (c) => c.email.toLowerCase() === cleanId || c.phone.replace(/[\s+-]/g, '') === cleanPhone
       );
@@ -302,15 +370,22 @@ export const AppProvider = ({ children }) => {
         };
       }
 
+      if (matched.status === 'Suspended') {
+        return {
+          success: false,
+          error: 'This service provider account has been suspended by Operations Admin.'
+        };
+      }
+
       setCurrentUser(matched);
       setCurrentRole('staff');
-      localStorage.setItem('freshfold_role', 'staff');
-      localStorage.setItem('freshfold_user', JSON.stringify(matched));
+      saveStringToStorage(STORAGE_KEYS.ROLE, 'staff');
+      saveToStorage(STORAGE_KEYS.USER, matched);
 
       if (rememberMe) {
-        localStorage.setItem('freshfold_remember_provider', JSON.stringify({ identifier: matched.email }));
+        saveToStorage(STORAGE_KEYS.REMEMBER_PROVIDER, { identifier: matched.email });
       } else {
-        localStorage.removeItem('freshfold_remember_provider');
+        removeFromStorage(STORAGE_KEYS.REMEMBER_PROVIDER);
       }
 
       showToast(`Welcome, ${matched.businessName || matched.name}! Provider Console opened.`, 'success');
@@ -318,12 +393,71 @@ export const AppProvider = ({ children }) => {
     }
   };
 
+  // Dedicated Admin Authentication (Separate from Customer & Service Provider portals)
+  const loginAdmin = async ({ identifier, password, rememberMe }) => {
+    const cleanId = (identifier || '').trim().toLowerCase();
+    const cleanPhone = (identifier || '').trim().replace(/[\s+-]/g, '');
+
+    const isCustomer = customers.find(
+      (c) => c.email.toLowerCase() === cleanId || c.phone.replace(/[\s+-]/g, '') === cleanPhone
+    );
+    if (isCustomer) {
+      return {
+        success: false,
+        error: 'Access Denied: Customer accounts are not authorized to access the Admin Portal.'
+      };
+    }
+
+    const isProvider = providers.find(
+      (p) => p.email.toLowerCase() === cleanId || p.phone.replace(/[\s+-]/g, '') === cleanPhone
+    );
+    if (isProvider) {
+      return {
+        success: false,
+        error: 'Access Denied: Service Provider accounts are not authorized to access the Admin Portal.'
+      };
+    }
+
+    const matched = admins.find(
+      (a) =>
+        (a.email.toLowerCase() === cleanId || a.phone.replace(/[\s+-]/g, '') === cleanPhone) &&
+        a.password === password
+    );
+
+    if (!matched) {
+      return {
+        success: false,
+        error: 'Invalid administrator credentials. Only authorized Freshfold Admin accounts may sign in here.'
+      };
+    }
+
+    if (matched.status === 'Suspended') {
+      return {
+        success: false,
+        error: 'This administrator account is currently disabled.'
+      };
+    }
+
+    setCurrentUser(matched);
+    setCurrentRole('admin');
+    saveStringToStorage(STORAGE_KEYS.ROLE, 'admin');
+    saveToStorage(STORAGE_KEYS.USER, matched);
+
+    if (rememberMe) {
+      saveToStorage(STORAGE_KEYS.REMEMBER_ADMIN, { identifier: matched.email });
+    } else {
+      removeFromStorage(STORAGE_KEYS.REMEMBER_ADMIN);
+    }
+
+    showToast(`Admin session verified. Welcome, ${matched.name}.`, 'success');
+    return { success: true, redirect: '/admin', user: matched };
+  };
+
   // Customer Registration
   const registerCustomer = async (data) => {
     const cleanEmail = (data.email || '').trim().toLowerCase();
     const cleanPhone = (data.phone || '').trim().replace(/[\s+-]/g, '');
 
-    // Check conflict
     const exists = customers.some(
       (c) => c.email.toLowerCase() === cleanEmail || c.phone.replace(/[\s+-]/g, '') === cleanPhone
     );
@@ -331,9 +465,11 @@ export const AppProvider = ({ children }) => {
       return { success: false, error: 'A customer account with this email or mobile number already exists.' };
     }
 
-    const isProvider = providers.some((p) => p.email.toLowerCase() === cleanEmail);
-    if (isProvider) {
-      return { success: false, error: 'This email is already registered as a Service Provider account.' };
+    const isProviderOrAdmin =
+      providers.some((p) => p.email.toLowerCase() === cleanEmail) ||
+      admins.some((a) => a.email.toLowerCase() === cleanEmail);
+    if (isProviderOrAdmin) {
+      return { success: false, error: 'This email is already registered under an operational account.' };
     }
 
     const newCustomer = {
@@ -343,12 +479,15 @@ export const AppProvider = ({ children }) => {
       phone: data.phone,
       password: data.password,
       role: 'customer',
+      status: 'Active',
       addressType: data.addressType || 'apartment',
       buildingId: data.buildingId || 'bldg-1',
       buildingName: data.buildingName || 'Green Glen Palms',
       tower: data.tower || 'Tower B',
       flatNumber: data.flatNumber || '',
-      address: data.address || `${data.tower ? data.tower + ', ' : ''}${data.flatNumber ? 'Flat ' + data.flatNumber + ', ' : ''}${data.buildingName || data.street || 'Bangalore'}`,
+      address:
+        data.address ||
+        `${data.tower ? data.tower + ', ' : ''}${data.flatNumber ? 'Flat ' + data.flatNumber + ', ' : ''}${data.buildingName || data.street || 'Bangalore'}`,
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
       memberSince: 'Today',
       plan: 'Freshfold Resident Account',
@@ -357,13 +496,12 @@ export const AppProvider = ({ children }) => {
 
     const updated = [newCustomer, ...customers];
     setCustomers(updated);
-    localStorage.setItem('freshfold_customers', JSON.stringify(updated));
+    saveToStorage(STORAGE_KEYS.CUSTOMERS, updated);
 
-    // Sign in the newly registered customer
     setCurrentUser(newCustomer);
     setCurrentRole('customer');
-    localStorage.setItem('freshfold_role', 'customer');
-    localStorage.setItem('freshfold_user', JSON.stringify(newCustomer));
+    saveStringToStorage(STORAGE_KEYS.ROLE, 'customer');
+    saveToStorage(STORAGE_KEYS.USER, newCustomer);
 
     showToast(`Account created for ${newCustomer.name}! Welcome to Freshfold.`, 'success');
     return { success: true, redirect: '/customer', user: newCustomer };
@@ -381,9 +519,11 @@ export const AppProvider = ({ children }) => {
       return { success: false, error: 'A Service Provider with this email or phone is already registered.' };
     }
 
-    const isCustomer = customers.some((c) => c.email.toLowerCase() === cleanEmail);
-    if (isCustomer) {
-      return { success: false, error: 'This email is already registered as a Customer. Please use a distinct business email.' };
+    const isConflict =
+      customers.some((c) => c.email.toLowerCase() === cleanEmail) ||
+      admins.some((a) => a.email.toLowerCase() === cleanEmail);
+    if (isConflict) {
+      return { success: false, error: 'This email is already registered under another account type. Please use a distinct business email.' };
     }
 
     const newProvider = {
@@ -399,9 +539,10 @@ export const AppProvider = ({ children }) => {
       serviceLocation: data.serviceLocation || 'Central Zone',
       assignedZone: data.serviceLocation || 'Central Zone',
       vehicleNo: data.vehicleNo || 'EV Fleet Authorized',
-      servicesProvided: data.servicesProvided && data.servicesProvided.length > 0
-        ? data.servicesProvided
-        : ['Wash & Fold', 'Wash & Steam Iron'],
+      servicesProvided:
+        data.servicesProvided && data.servicesProvided.length > 0
+          ? data.servicesProvided
+          : ['Wash & Fold', 'Wash & Steam Iron'],
       rating: 5.0,
       status: 'On Duty',
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80'
@@ -409,17 +550,16 @@ export const AppProvider = ({ children }) => {
 
     const updatedProviders = [newProvider, ...providers];
     setProviders(updatedProviders);
-    localStorage.setItem('freshfold_providers', JSON.stringify(updatedProviders));
+    saveToStorage(STORAGE_KEYS.PROVIDERS, updatedProviders);
 
     const updatedStaff = [newProvider, ...staffList];
     setStaffList(updatedStaff);
-    localStorage.setItem('freshfold_staff', JSON.stringify(updatedStaff));
+    saveToStorage(STORAGE_KEYS.STAFF, updatedStaff);
 
-    // Sign in the newly registered provider
     setCurrentUser(newProvider);
     setCurrentRole('staff');
-    localStorage.setItem('freshfold_role', 'staff');
-    localStorage.setItem('freshfold_user', JSON.stringify(newProvider));
+    saveStringToStorage(STORAGE_KEYS.ROLE, 'staff');
+    saveToStorage(STORAGE_KEYS.USER, newProvider);
 
     showToast(`Provider account registered for ${newProvider.businessName}! Welcome to the Partner Network.`, 'success');
     return { success: true, redirect: '/staff', user: newProvider };
@@ -450,7 +590,7 @@ export const AppProvider = ({ children }) => {
           step: 'Pickup Scheduled',
           time: `${orderData.pickupDate} (${orderData.pickupSlot})`,
           completed: false,
-          note: `Scheduled for route collection`
+          note: 'Scheduled for route collection'
         },
         { step: 'Collected', time: 'Pending', completed: false, note: 'Field driver collection' },
         { step: 'Processing', time: 'Pending', completed: false, note: 'Eco wash and steam press at central facility' },
@@ -467,12 +607,12 @@ export const AppProvider = ({ children }) => {
   // Update order status (used by Staff or Admin)
   const updateOrderStatus = (orderId, newStatus, subStage = '', note = '') => {
     const statusStepMap = {
-      'Booked': 1,
+      Booked: 1,
       'Pickup Scheduled': 2,
-      'Collected': 3,
-      'Processing': 4,
+      Collected: 3,
+      Processing: 4,
       'Ready for Delivery': 5,
-      'Delivered': 6
+      Delivered: 6
     };
 
     setOrders((prev) =>
@@ -513,6 +653,27 @@ export const AppProvider = ({ children }) => {
     showToast(`Order #${orderId} updated to ${newStatus}`, 'success');
   };
 
+  // Admin: Assign or reassign courier/staff member to an order
+  const assignOrderStaff = (orderId, staffId) => {
+    if (!requireAdminAccess()) return false;
+    const targetStaff = staffList.find((s) => s.id === staffId) || providers.find((p) => p.id === staffId);
+    if (!targetStaff) return false;
+
+    setOrders((prev) =>
+      prev.map((order) =>
+        order.id === orderId
+          ? {
+              ...order,
+              assignedStaff: targetStaff.name,
+              staffPhone: targetStaff.phone || order.staffPhone
+            }
+          : order
+      )
+    );
+    showToast(`Assigned ${targetStaff.name} to Order #${orderId}`, 'success');
+    return true;
+  };
+
   // Update digital garment inspection verification
   const updateGarmentInspection = (orderId, inspectionNotes, verifiedGarments) => {
     setOrders((prev) =>
@@ -545,12 +706,14 @@ export const AppProvider = ({ children }) => {
     return newComplaint;
   };
 
-  // Resolve complaint
+  // Admin: Resolve complaint
   const resolveComplaint = (complaintId, resolutionNote) => {
+    if (!requireAdminAccess()) return false;
     setComplaints((prev) =>
       prev.map((c) => (c.id === complaintId ? { ...c, status: 'Resolved', resolutionNote } : c))
     );
     showToast(`Ticket #${complaintId} marked as Resolved.`, 'success');
+    return true;
   };
 
   // Add announcement
@@ -564,31 +727,145 @@ export const AppProvider = ({ children }) => {
     showToast(`Announcement "${newAnn.title}" published!`, 'success');
   };
 
-  // Admin update service price
+  // Admin: Update service price
   const updateServicePrice = (serviceId, newPrice) => {
+    if (!requireAdminAccess()) return false;
     setServices((prev) =>
       prev.map((s) => (s.id === serviceId ? { ...s, price: Number(newPrice) } : s))
     );
     showToast('Service price updated successfully', 'success');
+    return true;
   };
 
-  // Reset to initial mock data
+  // Admin: Update full service details
+  const updateService = (serviceId, updates) => {
+    if (!requireAdminAccess()) return false;
+    setServices((prev) =>
+      prev.map((s) =>
+        s.id === serviceId
+          ? { ...s, ...updates, price: updates.price !== undefined ? Number(updates.price) : s.price }
+          : s
+      )
+    );
+    showToast('Service details updated successfully', 'success');
+    return true;
+  };
+
+  // Admin: Add new laundry service
+  const addService = (serviceData) => {
+    if (!requireAdminAccess()) return null;
+    const slug = (serviceData.name || 'custom-service')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    const newService = {
+      id: `${slug}-${Date.now().toString().slice(-4)}`,
+      name: serviceData.name,
+      tagline: serviceData.tagline || 'Custom curated garment care',
+      icon: serviceData.icon || 'Sparkles',
+      price: Number(serviceData.price) || 99,
+      unit: serviceData.unit || 'per kg',
+      turnaround: serviceData.turnaround || '24 Hours',
+      popular: Boolean(serviceData.popular),
+      description: serviceData.description || 'Managed and quality checked at Freshfold Central Eco-Hub.',
+      included:
+        serviceData.included && serviceData.included.length > 0
+          ? serviceData.included
+          : ['Bio-enzyme detergent wash', 'Temperature-controlled finish', 'Garment Passport tracking'],
+      image:
+        serviceData.image ||
+        'https://images.unsplash.com/photo-1545173168-9f1947eebb7f?auto=format&fit=crop&w=600&q=80',
+      minOrder: serviceData.minOrder || '3 kg'
+    };
+    setServices((prev) => [newService, ...prev]);
+    showToast(`Added service "${newService.name}" to catalog`, 'success');
+    return newService;
+  };
+
+  // Admin: Toggle customer or provider account status (Active / Suspended)
+  const toggleUserStatus = (userId, accountType) => {
+    if (!requireAdminAccess()) return false;
+    if (accountType === 'customer') {
+      setCustomers((prev) =>
+        prev.map((c) =>
+          c.id === userId ? { ...c, status: c.status === 'Suspended' ? 'Active' : 'Suspended' } : c
+        )
+      );
+      showToast('Customer account status updated.', 'info');
+      return true;
+    }
+    if (accountType === 'provider' || accountType === 'staff') {
+      setProviders((prev) =>
+        prev.map((p) =>
+          p.id === userId ? { ...p, status: p.status === 'Suspended' ? 'On Duty' : 'Suspended' } : p
+        )
+      );
+      setStaffList((prev) =>
+        prev.map((s) =>
+          s.id === userId ? { ...s, status: s.status === 'Suspended' ? 'On Duty' : 'Suspended' } : s
+        )
+      );
+      showToast('Staff / provider account status updated.', 'info');
+      return true;
+    }
+    return false;
+  };
+
+  // Admin: Add new staff member or fleet driver
+  const addStaffMember = (staffData) => {
+    if (!requireAdminAccess()) return null;
+    const newStaff = {
+      id: `staff-${Date.now().toString().slice(-4)}`,
+      name: staffData.name,
+      role: staffData.role || 'Pickup & Delivery Executive',
+      phone: staffData.phone,
+      email: staffData.email || `${staffData.name.toLowerCase().replace(/\s+/g, '.')}@freshfold.com`,
+      vehicleNo: staffData.vehicleNo || 'EV Fleet Assigned',
+      assignedZone: staffData.assignedZone || 'Bellandur Cluster',
+      rating: 5.0,
+      status: 'On Duty'
+    };
+    setStaffList((prev) => [newStaff, ...prev]);
+    showToast(`Added ${newStaff.name} to field & facility roster`, 'success');
+    return newStaff;
+  };
+
+  // Admin: Update staff duty status or zone
+  const updateStaffStatus = (staffId, updates) => {
+    if (!requireAdminAccess()) return false;
+    setStaffList((prev) =>
+      prev.map((s) => (s.id === staffId ? { ...s, ...updates } : s))
+    );
+    setProviders((prev) =>
+      prev.map((p) => (p.id === staffId ? { ...p, ...updates } : p))
+    );
+    showToast('Staff roster details updated', 'success');
+    return true;
+  };
+
+  // Admin: Update persisted system settings
+  const updateSystemSettings = (nextSettings) => {
+    if (!requireAdminAccess()) return false;
+    setSystemSettings((prev) => ({ ...prev, ...nextSettings }));
+    showToast('System configuration saved and persisted!', 'success');
+    return true;
+  };
+
+  // Admin: Reset sample domain data to factory demo state
   const resetData = () => {
-    localStorage.removeItem('freshfold_orders');
-    localStorage.removeItem('freshfold_services');
-    localStorage.removeItem('freshfold_customers');
-    localStorage.removeItem('freshfold_providers');
-    localStorage.removeItem('freshfold_staff');
-    localStorage.removeItem('freshfold_complaints');
-    localStorage.removeItem('freshfold_announcements');
+    if (!requireAdminAccess()) return false;
+    clearDomainStorage();
     setOrders(INITIAL_ORDERS);
     setServices(INITIAL_SERVICES);
+    setBuildings(INITIAL_BUILDINGS);
     setCustomers(INITIAL_CUSTOMERS);
     setProviders(INITIAL_PROVIDERS);
     setStaffList(INITIAL_STAFF);
     setComplaints(INITIAL_COMPLAINTS);
     setAnnouncements(INITIAL_ANNOUNCEMENTS);
+    setSystemSettings(INITIAL_SYSTEM_SETTINGS);
     showToast('Reset sample data to factory demo state', 'info');
+    return true;
   };
 
   return (
@@ -599,26 +876,37 @@ export const AppProvider = ({ children }) => {
         setThemeMode,
         currentRole,
         currentUser,
+        isAdminAuthorized,
         switchRole,
         logout,
         loginAuth,
+        loginAdmin,
         registerCustomer,
         registerServiceProvider,
+        admins,
         customers,
         providers,
         orders,
         addOrder,
         updateOrderStatus,
+        assignOrderStaff,
         updateGarmentInspection,
         services,
         updateServicePrice,
+        updateService,
+        addService,
         buildings,
         staffList,
+        addStaffMember,
+        updateStaffStatus,
+        toggleUserStatus,
         complaints,
         addComplaint,
         resolveComplaint,
         announcements,
         addAnnouncement,
+        systemSettings,
+        updateSystemSettings,
         toast,
         showToast,
         resetData,

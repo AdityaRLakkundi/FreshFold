@@ -257,38 +257,38 @@ export default function BookingStepper() {
         {step === 1 && (
           <div className="space-y-6 max-w-2xl mx-auto">
             <div>
-              <h3 className="text-xl font-bold text-[#172B3A]">Step 1: Choose Your Pickup Location</h3>
-              <p className="text-sm text-slate-500 mt-1">
+              <h3 className="text-xl font-bold text-[#172B3A] dark:text-white transition-colors">Step 1: Choose Your Pickup Location</h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 transition-colors">
                 Select whether you reside in a Freshfold Partner Apartment or an independent home.
               </p>
             </div>
 
             {/* GPS Location Access Banner */}
-            <div className="bg-gradient-to-r from-[#DDF5E9]/60 via-slate-50 to-white p-4 rounded-2xl border border-[#42B895]/30 space-y-3">
+            <div className="bg-gradient-to-r from-[#DDF5E9]/60 via-slate-50 to-white dark:from-[#133328]/40 dark:via-slate-850 dark:to-slate-800 p-4 rounded-2xl border border-[#42B895]/30 dark:border-slate-700 space-y-3 transition-colors">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#172B3A] text-[#42B895] flex items-center justify-center shadow-xs">
+                  <div className="w-10 h-10 rounded-xl bg-[#172B3A] dark:bg-slate-800 text-[#42B895] flex items-center justify-center shadow-xs">
                     <Navigation className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-[#172B3A] block">Auto-Detect GPS Location</span>
-                    <span className="text-[11px] text-slate-500">Allow location access to fetch your live address instantly</span>
+                    <span className="text-xs font-bold text-[#172B3A] dark:text-white block">Auto-Detect GPS Location</span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">Allow location access to fetch your live address instantly</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleDetectLocation}
                   disabled={locating}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#172B3A] hover:bg-[#223c50] shadow-sm hover:shadow transition-all disabled:opacity-50 group cursor-pointer"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#172B3A] dark:bg-[#42B895] dark:text-[#0B131B] hover:bg-[#223c50] dark:hover:bg-[#38a081] shadow-sm hover:shadow transition-all disabled:opacity-50 group cursor-pointer"
                 >
                   {locating ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin text-[#42B895]" />
+                      <Loader2 className="w-4 h-4 animate-spin text-[#42B895] dark:text-[#0B131B]" />
                       <span>Requesting GPS Access...</span>
                     </>
                   ) : (
                     <>
-                      <Locate className="w-4 h-4 text-[#42B895] group-hover:scale-110 transition-transform" />
+                      <Locate className="w-4 h-4 text-[#42B895] dark:text-[#0B131B] group-hover:scale-110 transition-transform" />
                       <span>Use Current Location</span>
                     </>
                   )}
@@ -296,14 +296,14 @@ export default function BookingStepper() {
               </div>
 
               {locationSuccess && (
-                <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2.5 text-xs text-emerald-800 animate-in fade-in">
+                <div className="p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center gap-2.5 text-xs text-emerald-800 dark:text-emerald-300 animate-in fade-in">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span className="font-medium">{locationSuccess}</span>
                 </div>
               )}
 
               {locationError && (
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2.5 text-xs text-amber-800 animate-in fade-in">
+                <div className="p-3 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 rounded-xl flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-300 animate-in fade-in">
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-semibold block">Browser Location Permission Notice:</span>
@@ -318,51 +318,51 @@ export default function BookingStepper() {
               <button
                 type="button"
                 onClick={() => setAddressType('apartment')}
-                className={`p-4 rounded-2xl border-2 text-left transition-all flex flex-col justify-between ${
+                className={`p-4 rounded-2xl border-2 text-left transition-all flex flex-col justify-between cursor-pointer ${
                   addressType === 'apartment'
-                    ? 'border-[#42B895] bg-[#DDF5E9]/40 shadow-xs ring-2 ring-[#42B895]/20'
-                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                    ? 'border-[#42B895] bg-[#DDF5E9]/40 dark:bg-[#133328]/40 shadow-xs ring-2 ring-[#42B895]/20'
+                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-850'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <div className={`p-2.5 rounded-xl ${addressType === 'apartment' ? 'bg-[#172B3A] text-[#42B895]' : 'bg-slate-100 text-slate-600'}`}>
+                  <div className={`p-2.5 rounded-xl ${addressType === 'apartment' ? 'bg-[#172B3A] text-[#42B895]' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
                     <Building2 className="w-5 h-5" />
                   </div>
                   {addressType === 'apartment' && <CheckCircle2 className="w-5 h-5 text-[#42B895]" />}
                 </div>
                 <div className="mt-4">
-                  <span className="block font-bold text-[#172B3A] text-sm sm:text-base">Apartment Resident</span>
-                  <span className="text-xs text-slate-500">Grouped van slots & 10% community rebate</span>
+                  <span className="block font-bold text-[#172B3A] dark:text-white text-sm sm:text-base">Apartment Resident</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">Grouped van slots & 10% community rebate</span>
                 </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => setAddressType('independent')}
-                className={`p-4 rounded-2xl border-2 text-left transition-all flex flex-col justify-between ${
+                className={`p-4 rounded-2xl border-2 text-left transition-all flex flex-col justify-between cursor-pointer ${
                   addressType === 'independent'
-                    ? 'border-[#42B895] bg-[#DDF5E9]/40 shadow-xs ring-2 ring-[#42B895]/20'
-                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                    ? 'border-[#42B895] bg-[#DDF5E9]/40 dark:bg-[#133328]/40 shadow-xs ring-2 ring-[#42B895]/20'
+                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-850'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <div className={`p-2.5 rounded-xl ${addressType === 'independent' ? 'bg-[#172B3A] text-[#42B895]' : 'bg-slate-100 text-slate-600'}`}>
+                  <div className={`p-2.5 rounded-xl ${addressType === 'independent' ? 'bg-[#172B3A] text-[#42B895]' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
                     <Home className="w-5 h-5" />
                   </div>
                   {addressType === 'independent' && <CheckCircle2 className="w-5 h-5 text-[#42B895]" />}
                 </div>
                 <div className="mt-4">
-                  <span className="block font-bold text-[#172B3A] text-sm sm:text-base">Independent House</span>
-                  <span className="text-xs text-slate-500">Standalone villa, bungalow or hostel</span>
+                  <span className="block font-bold text-[#172B3A] dark:text-white text-sm sm:text-base">Independent House</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">Standalone villa, bungalow or hostel</span>
                 </div>
               </button>
             </div>
 
             {/* Apartment Form Fields */}
             {addressType === 'apartment' ? (
-              <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+              <div className="bg-slate-50 dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 transition-colors">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
                     Select Apartment Society / Community
                   </label>
                   <select
@@ -372,7 +372,7 @@ export default function BookingStepper() {
                       const b = buildings.find((x) => x.id === e.target.value);
                       if (b && b.towers.length > 0) setTower(b.towers[0]);
                     }}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white font-medium text-[#172B3A] focus:ring-2 focus:ring-[#42B895] focus:outline-hidden"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 font-medium text-[#172B3A] dark:text-white focus:ring-2 focus:ring-[#42B895] focus:outline-hidden"
                   >
                     {buildings.map((b) => (
                       <option key={b.id} value={b.id}>

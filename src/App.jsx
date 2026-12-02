@@ -4,6 +4,7 @@ import { AppProvider } from './context/AppContext';
 
 // Common Components
 import NotificationToast from './components/common/NotificationToast';
+import ProtectedRoute from './components/common/ProtectedRoute';
 
 // Layouts
 import PublicLayout from './components/layout/PublicLayout';
@@ -18,6 +19,7 @@ import ContactPage from './pages/public/ContactPage';
 import FAQPage from './pages/public/FAQPage';
 import LoginPage from './pages/public/LoginPage';
 import RegisterPage from './pages/public/RegisterPage';
+import AdminLoginPage from './pages/public/AdminLoginPage';
 
 // Customer Pages
 import CustomerDashboard from './pages/customer/CustomerDashboard';
@@ -75,51 +77,60 @@ export default function App() {
           {/* Dedicated Clean Auth Pages (Standalone without duplicate Navbar/Footer/Sandbox) */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
 
-          {/* Customer Portal */}
-          <Route path="/customer" element={<DashboardLayout role="customer" />}>
-            <Route index element={<CustomerDashboard />} />
-            <Route path="book" element={<BookLaundryPage />} />
-            <Route path="orders" element={<MyOrdersPage />} />
-            <Route path="orders/:orderId" element={<OrderTrackingPage />} />
-            <Route path="garment-checklist" element={<GarmentChecklistPage />} />
-            <Route path="addresses" element={<SavedAddressesPage />} />
-            <Route path="subscriptions" element={<SubscriptionPlansPage />} />
-            <Route path="invoices" element={<PaymentInvoicesPage />} />
-            <Route path="complaints" element={<ComplaintsSupportPage />} />
-            <Route path="profile" element={<ProfileSettingsPage />} />
+          {/* Customer Portal (Protected) */}
+          <Route element={<ProtectedRoute allowedRoles={['customer']} redirectUnauthTo="/login?role=customer" />}>
+            <Route path="/customer" element={<DashboardLayout role="customer" />}>
+              <Route index element={<CustomerDashboard />} />
+              <Route path="book" element={<BookLaundryPage />} />
+              <Route path="orders" element={<MyOrdersPage />} />
+              <Route path="orders/:orderId" element={<OrderTrackingPage />} />
+              <Route path="garment-checklist" element={<GarmentChecklistPage />} />
+              <Route path="addresses" element={<SavedAddressesPage />} />
+              <Route path="subscriptions" element={<SubscriptionPlansPage />} />
+              <Route path="invoices" element={<PaymentInvoicesPage />} />
+              <Route path="complaints" element={<ComplaintsSupportPage />} />
+              <Route path="profile" element={<ProfileSettingsPage />} />
+            </Route>
           </Route>
 
-          {/* Laundry Staff Portal */}
-          <Route path="/staff" element={<DashboardLayout role="staff" />}>
-            <Route index element={<StaffDashboard />} />
-            <Route path="pickups" element={<AssignedPickupsPage />} />
-            <Route path="deliveries" element={<AssignedDeliveriesPage />} />
-            <Route path="processing" element={<OrderProcessingPage />} />
-            <Route path="inspection" element={<GarmentInspectionPage />} />
-            <Route path="history" element={<TaskHistoryPage />} />
+          {/* Laundry Staff Portal (Protected) */}
+          <Route element={<ProtectedRoute allowedRoles={['staff']} redirectUnauthTo="/login?role=provider" />}>
+            <Route path="/staff" element={<DashboardLayout role="staff" />}>
+              <Route index element={<StaffDashboard />} />
+              <Route path="pickups" element={<AssignedPickupsPage />} />
+              <Route path="deliveries" element={<AssignedDeliveriesPage />} />
+              <Route path="processing" element={<OrderProcessingPage />} />
+              <Route path="inspection" element={<GarmentInspectionPage />} />
+              <Route path="history" element={<TaskHistoryPage />} />
+            </Route>
           </Route>
 
-          {/* Apartment Management Portal */}
-          <Route path="/management" element={<DashboardLayout role="management" />}>
-            <Route index element={<ManagementDashboard />} />
-            <Route path="flats" element={<BuildingsFlatsPage />} />
-            <Route path="orders" element={<CommunityOrdersPage />} />
-            <Route path="scheduler" element={<GroupedSchedulerPage />} />
-            <Route path="announcements" element={<ServiceAnnouncementsPage />} />
-            <Route path="complaints" element={<ComplaintsOverviewPage />} />
-            <Route path="reports" element={<UsageReportsPage />} />
+          {/* Apartment Management Portal (Protected) */}
+          <Route element={<ProtectedRoute allowedRoles={['management']} redirectUnauthTo="/login" />}>
+            <Route path="/management" element={<DashboardLayout role="management" />}>
+              <Route index element={<ManagementDashboard />} />
+              <Route path="flats" element={<BuildingsFlatsPage />} />
+              <Route path="orders" element={<CommunityOrdersPage />} />
+              <Route path="scheduler" element={<GroupedSchedulerPage />} />
+              <Route path="announcements" element={<ServiceAnnouncementsPage />} />
+              <Route path="complaints" element={<ComplaintsOverviewPage />} />
+              <Route path="reports" element={<UsageReportsPage />} />
+            </Route>
           </Route>
 
-          {/* Operations Admin Portal */}
-          <Route path="/admin" element={<DashboardLayout role="admin" />}>
-            <Route index element={<AdminDashboard />} />
-            <Route path="users" element={<UserManagementPage />} />
-            <Route path="services" element={<ServicePricingPage />} />
-            <Route path="staff" element={<StaffManagementPage />} />
-            <Route path="orders" element={<MasterOrdersPage />} />
-            <Route path="complaints" element={<AdminComplaintsPage />} />
-            <Route path="settings" element={<SystemSettingsPage />} />
+          {/* Operations Admin Portal (Protected — Authorized Admin Only) */}
+          <Route element={<ProtectedRoute allowedRoles={['admin']} redirectUnauthTo="/admin/login" />}>
+            <Route path="/admin" element={<DashboardLayout role="admin" />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="users" element={<UserManagementPage />} />
+              <Route path="services" element={<ServicePricingPage />} />
+              <Route path="staff" element={<StaffManagementPage />} />
+              <Route path="orders" element={<MasterOrdersPage />} />
+              <Route path="complaints" element={<AdminComplaintsPage />} />
+              <Route path="settings" element={<SystemSettingsPage />} />
+            </Route>
           </Route>
 
           {/* Fallback */}
